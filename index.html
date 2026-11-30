@@ -83,6 +83,15 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 .recruit .costp{display:inline-block;background:rgba(255,255,255,.22);border-radius:99px;padding:1px 10px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;margin-left:6px}
 .recruit:disabled .costp{background:var(--bg2)}
 
+/* FTUE 首次引導：只指向第一個派工動作，完成即消失 */
+.ftue-hint{display:flex;align-items:center;gap:8px;background:var(--flame-bg);border:2px solid var(--flame);color:var(--ink);border-radius:12px;padding:9px 11px;margin-bottom:8px;font-size:13.5px;font-weight:700;line-height:1.5;box-shadow:var(--shadow);max-width:100%}
+.ftue-hint[hidden]{display:none!important}
+.ftue-hint .ftue-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--flame);animation:ftueDot 1.2s ease-in-out infinite}
+@keyframes ftueDot{50%{transform:scale(1.5);opacity:.65}}
+.stepper button.ftue-pulse{background:var(--flame);color:#fff;border-color:var(--flame);animation:ftuePulse 1.2s ease-in-out infinite}
+@keyframes ftuePulse{0%{box-shadow:0 0 0 0 rgba(217,93,30,.55)}55%{box-shadow:0 0 0 9px rgba(217,93,30,0)}100%{box-shadow:0 0 0 0 rgba(217,93,30,0)}}
+@media (prefers-reduced-motion: reduce){ .stepper button.ftue-pulse{animation:none} .ftue-hint .ftue-dot{animation:none} }
+
 /* buildings */
 .bcard{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
 .bcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -182,6 +191,20 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 @keyframes flameTravel{0%{left:2%;transform:translate(-50%,-58%) scale(.85)}45%{left:50%;transform:translate(-50%,-78%) scale(1.2)}55%{left:50%;transform:translate(-50%,-78%) scale(1.2)}100%{left:98%;transform:translate(-50%,-58%) scale(.85)}}
 .fp.small{margin:4px auto 10px;width:min(240px,70vw)}.fp.small .fig{font-size:30px}.fp.small .flameDot{font-size:19px;animation-duration:1.6s}
 #titleEnter{margin-top:16px;animation:enterPulse 1.6s ease-in-out infinite}
+/* ===== 新手禮包：標題畫面深色底適配卡 ===== */
+.pill.kind{background:var(--bronze-bg);color:var(--bronze);border-color:var(--bronze)}
+.starter-card{max-width:420px;margin:14px auto 0;background:rgba(22,15,8,.78);border:2px solid #e0aa4e;border-radius:14px;padding:13px 15px;text-align:left;color:#f0e7d3;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.sc-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sc-title{font-weight:900;font-size:17px;color:#ffe9c9}
+.sc-price{font-weight:700;font-size:16px;color:#e8b33c}
+.sc-items{font-size:13.5px;line-height:1.65;margin:7px 0 4px;color:#f0e7d3}
+.sc-items .mono{font-weight:700;color:#ffd98a}
+.sc-value{font-size:12px;color:#cbbd97;line-height:1.55;margin:2px 0}
+.sc-note{font-size:11.5px;color:#b39b6b;line-height:1.55;margin:2px 0 10px}
+.invbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:10px auto 0;max-width:420px}
+.invbar .pill{background:rgba(22,15,8,.78);color:#ffe9c9;border-color:rgba(224,170,78,.55)}
+.invbar [hidden]{display:none!important}
+#btnEquipSkin{border:2px solid #e0aa4e;background:rgba(120,95,40,.35);color:#ffe9c9;border-radius:99px;padding:4px 14px;font-weight:900;font-size:12.5px;min-height:36px}
 @keyframes enterPulse{50%{transform:scale(1.045);box-shadow:0 4px 0 var(--ink),0 0 22px rgba(245,158,66,.55)}}
 /* ===== 獎勵儀式 ===== */
 #cerVeil{z-index:80}
@@ -201,6 +224,20 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 .skipBtn{flex:1;border:3px solid var(--line);background:var(--panel);color:var(--ink2);font-weight:900;font-size:15px;border-radius:13px;padding:12px}
 @media (prefers-reduced-motion: reduce){ .pop{animation-duration:.01s} #flash.go{animation-duration:.01s} .res.tick{animation-duration:.01s} .ttl span{animation-duration:.01s} .fp .flameDot{animation-duration:.01s} .cerItem.show{animation-duration:.01s} #titleEnter{animation-duration:.01s} }
 </style>
+<meta name="description" content="玉降系列聚落傳承遊戲 — 派工、起村、一代傳一代，守住唔熄嘅火。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:title" content="薪火 Fire and Hope｜玉降 JadeFall" />
+<meta property="og:description" content="玉降系列聚落傳承遊戲 — 派工、起村、一代傳一代，守住唔熄嘅火。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://fireandhope.dawnstudio.app/" />
+<meta property="og:site_name" content="Dawn Studio" />
+<meta property="og:image" content="https://fireandhope.dawnstudio.app/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="薪火 Fire and Hope logo" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="薪火 Fire and Hope｜玉降 JadeFall" />
+<meta name="twitter:description" content="玉降系列聚落傳承遊戲 — 派工、起村、一代傳一代，守住唔熄嘅火。免費即玩｜繁中・English・日本語・한국어" />
+<meta name="twitter:image" content="https://fireandhope.dawnstudio.app/og.png" />
 </head>
 <body>
 <div class="wrap">
@@ -215,6 +252,7 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
     </div>
     <div class="toprow">
       <span class="pill flame">🔥 <span data-t="flame">薪火</span> <span class="mono" id="flameLv">Lv.1</span></span>
+      <span class="pill kind">✦ <span data-t="kindling">薪火</span> <span class="mono" id="kindPill">0</span></span>
       <span class="pill jade">👥 <span class="mono" id="popPill">3 / 5</span></span>
       <span class="pill">🕯 <span data-t="gen">世代</span> <span class="mono" id="genPill">1</span></span>
       <div class="langseg" role="group" aria-label="Language / 語言">
@@ -246,6 +284,7 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 
   <!-- 分工 -->
   <h2 class="sec"><span data-t="jobsT">村民分工</span> <small data-t="jobsS">撳 ＋／－ 即刻轉工，產率即刻跟住變</small></h2>
+  <div id="ftueHint" class="ftue-hint" hidden><span class="ftue-dot" aria-hidden="true"></span><span data-t="ftueHint">第一步：先派一位村民去伐木 — 撳高亮嗰個 ＋ 掣</span></div>
   <div id="jobList"></div>
   <button class="recruit" id="recruitBtn" type="button"></button>
   <p class="sub" style="margin-top:6px"><span data-t="eatNote">每名村民每秒食</span> <span class="mono" style="font-weight:700">0.12 🌾</span> · <span data-t="eatNote2">食糧見底唔會餓死人，但全體產率減半——印喺畫面上，唔會靜靜雞扣。</span></p>
@@ -292,6 +331,18 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
     <p class="tsub" data-t="titleSub">一粒火種，傳過千代——放置文明，文明只向前。</p>
     <div class="fp" aria-hidden="true"><span class="fig">🧓</span><span class="track"><span class="flameDot">🔥</span></span><span class="fig">🧒</span></div>
     <p class="tsub" data-t="titlePass">老人將火種交到下一代手上</p>
+    <div class="starter-card" id="starterCard">
+      <div class="sc-head"><span class="sc-title" data-t="starterTitle">新手禮包</span><span class="sc-price mono">US$0.99</span></div>
+      <div class="sc-items" id="starterItems"></div>
+      <div class="sc-value" data-t="starterValue">價值錨：薪火 200 ≈ 開局火種存量 · 建材即日可用 · 外觀零數值</div>
+      <div class="sc-note" data-t="starterNote">價格錨展示位 — 未接真付款，不會真扣數 · 固定內容、零隨機 · 一次性，買完即消失</div>
+      <button class="bigbtn" id="btnBuyStarter" type="button" data-pack-buy>買入禮包</button>
+    </div>
+    <div class="invbar">
+      <span class="pill">✦ <span data-t="walletKindling">薪火結餘</span> <span class="mono" id="invKindBal">0</span></span>
+      <span class="pill" id="skinPill" hidden>🎽 <span data-t="itemSkin">外觀「守火人」</span> · <span data-t="skinZero">純外觀 · 零數值</span></span>
+      <button type="button" id="btnEquipSkin" hidden>換上</button>
+    </div>
     <button class="bigbtn" id="titleEnter" type="button">🔥 <span data-t="titleEnter">接火入村</span></button>
   </div>
 </div>
@@ -366,6 +417,7 @@ var I18N = {
   zh: {
     flame:"薪火", gen:"世代", genNext:"下一代傳承", genNote:"世代交替唔會重置聚落——建築、資源全部保留，傳承加成永久累積。",
     jobsT:"村民分工", jobsS:"撳 ＋／－ 即刻轉工，產率即刻跟住變",
+    ftueHint:"第一步：先派一位村民去伐木 — 撳高亮嗰個 ＋ 掣",
     eatNote:"每名村民每秒食", eatNote2:"食糧見底唔會餓死人，但全體產率減半——印喺畫面上，唔會靜靜雞扣。",
     bldT:"建築", bldS:"價錢印喺卡上，效果印喺卡上，買完即刻生效",
     ageT:"紀年傳承", ageS:"文明只向前，冇重置、冇 prestige",
@@ -393,11 +445,17 @@ var I18N = {
     titleSub:"一粒火種，傳過千代——放置文明，文明只向前。", titlePass:"老人將火種交到下一代手上", titleEnter:"接火入村", skip:"跳過", cerDone:"收下傳承",
     sig_idle:"守火", sig_wood:"木屑飛散", sig_food:"鋤地揚塵", sig_stone:"石火花", sig_jade:"玉光浮升",
     cerGenT:"世代交替——火種傳落去", cerGenD:"傳承加成逐項揭曉，最大嗰項壓軸。", cerAgeT:"紀年里程碑", cerAgeD:"文明跨入新紀年，加成即刻生效。",
-    cer_gen:"世代", cer_gen_d:"新一代接火，聚落延續", cer_flame:"薪火等級", cer_flame_d:"火塘更旺，文明向前", cer_pick:"傳承抉擇", cer_pick_d:"等你揀一樣永久傳落去", cer_age:"新紀年", cer_age_d:"全聚落邁進新時代", cer_ageBonus:"全產率加成", cer_ageBonus_d:"本紀年永久加成", cer_ageTotal:"累計紀年倍率", cer_ageTotal_d:"所有紀年加成疊加後", cer_leg_d:"已持有傳承，永久生效"
+    cer_gen:"世代", cer_gen_d:"新一代接火，聚落延續", cer_flame:"薪火等級", cer_flame_d:"火塘更旺，文明向前", cer_pick:"傳承抉擇", cer_pick_d:"等你揀一樣永久傳落去", cer_age:"新紀年", cer_age_d:"全聚落邁進新時代", cer_ageBonus:"全產率加成", cer_ageBonus_d:"本紀年永久加成", cer_ageTotal:"累計紀年倍率", cer_ageTotal_d:"所有紀年加成疊加後", cer_leg_d:"已持有傳承，永久生效",
+    starterTitle:"新手禮包", starterBuy:"買入禮包", itemKindling:"薪火", itemMats:"建材包", itemWood:"木", itemStone:"石",
+    itemSkin:"外觀「守火人」",
+    starterValue:"價值錨：薪火 200 ≈ 開局火種存量 · 建材即日可用 · 外觀零數值",
+    starterNote:"價格錨展示位 — 未接真付款，不會真扣數 · 固定內容、零隨機 · 一次性，買完即消失",
+    walletKindling:"薪火結餘", kindling:"薪火", skinEquip:"換上", skinEquipped:"已換上", skinZero:"純外觀 · 零數值"
   },
   en: {
     flame:"Flame", gen:"Gen", genNext:"Next generation in", genNote:"Generations never reset the settlement — buildings and stores stay; legacy bonuses stack forever.",
     jobsT:"Assign Villagers", jobsS:"Tap ＋／－ to reassign — rates update instantly",
+    ftueHint:"First step: send a villager to cut wood — tap the highlighted ＋",
     eatNote:"Each villager eats", eatNote2:"per second. Empty stores never kill — but all output halves, printed right here, never hidden.",
     bldT:"Buildings", bldS:"Costs and effects printed on the card; building applies instantly",
     ageT:"Ages & Legacy", ageS:"Civilisation only moves forward — no reset, no prestige",
@@ -425,11 +483,17 @@ var I18N = {
     titleSub:"One spark, passed through a thousand generations — an idle civilisation that only moves forward.", titlePass:"The elder passes the flame to the next generation", titleEnter:"Take the flame", skip:"Skip", cerDone:"Receive the legacy",
     sig_idle:"Fire-tending", sig_wood:"Wood chips fly", sig_food:"Hoe dust rises", sig_stone:"Stone sparks", sig_jade:"Jade glow rises",
     cerGenT:"A New Generation — The Flame Passes On", cerGenD:"Legacy bonuses revealed one by one — the biggest comes last.", cerAgeT:"Age Milestone", cerAgeD:"Your civilisation enters a new age; the bonus applies at once.",
-    cer_gen:"Generation", cer_gen_d:"The young take the flame; the settlement endures", cer_flame:"Flame Level", cer_flame_d:"A brighter hearth, a civilisation moving forward", cer_pick:"Legacy Choice", cer_pick_d:"Waiting for you to choose one to keep forever", cer_age:"New Age", cer_age_d:"The whole settlement steps into a new era", cer_ageBonus:"All-rate bonus", cer_ageBonus_d:"This age permanent bonus", cer_ageTotal:"Total age multiplier", cer_ageTotal_d:"All age bonuses stacked", cer_leg_d:"Legacy held — permanent"
+    cer_gen:"Generation", cer_gen_d:"The young take the flame; the settlement endures", cer_flame:"Flame Level", cer_flame_d:"A brighter hearth, a civilisation moving forward", cer_pick:"Legacy Choice", cer_pick_d:"Waiting for you to choose one to keep forever", cer_age:"New Age", cer_age_d:"The whole settlement steps into a new era", cer_ageBonus:"All-rate bonus", cer_ageBonus_d:"This age permanent bonus", cer_ageTotal:"Total age multiplier", cer_ageTotal_d:"All age bonuses stacked", cer_leg_d:"Legacy held — permanent",
+    starterTitle:"Starter Pack", starterBuy:"Buy pack", itemKindling:"Kindling", itemMats:"Materials", itemWood:"Wood", itemStone:"Stone",
+    itemSkin:"Skin \"Flame-Keeper\"",
+    starterValue:"Value anchor: 200 kindling ≈ opening flame store · materials usable today · skin has zero stats",
+    starterNote:"Price-anchor display — no real payment wired, no charge · Fixed contents, no randomness · One-time, gone once bought",
+    walletKindling:"Kindling balance", kindling:"Kindling", skinEquip:"Equip", skinEquipped:"Equipped", skinZero:"Cosmetic only · zero stats"
   },
   ja: {
     flame:"薪火", gen:"世代", genNext:"次の世代まで", genNote:"世代交代で集落はリセットされません——建物も資源も残り、伝承ボーナスは永久に積み上がります。",
     jobsT:"村人の配置", jobsS:"＋／－で即転職、生産率も即変わります",
+    ftueHint:"最初の一歩：村人を一人、伐木に回そう — 光っている ＋ を押して",
     eatNote:"村人1人あたり毎秒", eatNote2:"を消費します。食糧が尽きても餓死はしませんが、全生産が半分になります——画面に明記され、こっそり引かれることはありません。",
     bldT:"建物", bldS:"価格も効果もカードに明記、建てれば即適用",
     ageT:"年代と伝承", ageS:"文明は前へだけ進む——リセットもプレステージもなし",
@@ -457,11 +521,17 @@ var I18N = {
     titleSub:"一つの火種が千代を渡る——前へだけ進む放置文明。", titlePass:"長老が次の世代へ火種を渡します", titleEnter:"火を受けて村へ", skip:"スキップ", cerDone:"伝承を受け取る",
     sig_idle:"火守り", sig_wood:"木屑が舞う", sig_food:"鍬の土ぼこり", sig_stone:"石の火花", sig_jade:"玉の光が昇る",
     cerGenT:"世代交代——火種が渡る", cerGenD:"伝承ボーナスを一つずつ発表、最大のものは最後に。", cerAgeT:"年代の節目", cerAgeD:"文明は新しい年代へ、ボーナスは即適用。",
-    cer_gen:"世代", cer_gen_d:"若者が火を受け継ぎ、集落は続く", cer_flame:"薪火レベル", cer_flame_d:"炉は明るく、文明は前へ", cer_pick:"伝承の選択", cer_pick_d:"永久に残す一つを選んでください", cer_age:"新しい年代", cer_age_d:"集落全体が新しい時代へ", cer_ageBonus:"全生産ボーナス", cer_ageBonus_d:"この年代の永久ボーナス", cer_ageTotal:"年代倍率の合計", cer_ageTotal_d:"全年代ボーナスの積み重ね", cer_leg_d:"保持中の伝承——永久に有効"
+    cer_gen:"世代", cer_gen_d:"若者が火を受け継ぎ、集落は続く", cer_flame:"薪火レベル", cer_flame_d:"炉は明るく、文明は前へ", cer_pick:"伝承の選択", cer_pick_d:"永久に残す一つを選んでください", cer_age:"新しい年代", cer_age_d:"集落全体が新しい時代へ", cer_ageBonus:"全生産ボーナス", cer_ageBonus_d:"この年代の永久ボーナス", cer_ageTotal:"年代倍率の合計", cer_ageTotal_d:"全年代ボーナスの積み重ね", cer_leg_d:"保持中の伝承——永久に有効",
+    starterTitle:"スターターパック", starterBuy:"パックを買う", itemKindling:"薪火", itemMats:"資材", itemWood:"木", itemStone:"石",
+    itemSkin:"外見「火守り」",
+    starterValue:"価値アンカー：薪火200 ≈ 初期の火種備蓄 · 資材は即使用可 · 外見は数値ゼロ",
+    starterNote:"価格アンカー表示 — 実決済未接続、請求なし · 内容固定、ランダムなし · 一回限り、購入後は消える",
+    walletKindling:"薪火残高", kindling:"薪火", skinEquip:"装着する", skinEquipped:"装着中", skinZero:"見た目のみ · 数値ゼロ"
   },
   ko: {
     flame:"불씨", gen:"세대", genNext:"다음 세대까지", genNote:"세대가 바뀌어도 정착지는 초기화되지 않습니다——건물과 자원은 그대로 남고, 전승 보너스는 영구히 쌓입니다.",
     jobsT:"주민 배치", jobsS:"＋／－를 누르면 즉시 전직하고 생산율도 즉시 바뀝니다",
+    ftueHint:"첫 단계: 주민 한 명을 벌목에 보내세요 — 빛나는 ＋를 누르세요",
     eatNote:"주민 1인당 매초", eatNote2:"를 먹습니다. 식량이 바닥나도 굶어 죽지는 않지만 전체 생산이 절반이 됩니다——화면에 명시되며 몰래 차감되지 않습니다.",
     bldT:"건물", bldS:"가격과 효과가 카드에 명시되고, 지으면 즉시 적용됩니다",
     ageT:"시대와 전승", ageS:"문명은 앞으로만 나아갑니다——리셋도 프레스티지도 없습니다",
@@ -489,7 +559,12 @@ var I18N = {
     titleSub:"불씨 하나가 천 세대를 건넙니다——앞으로만 나아가는 방치 문명.", titlePass:"어른이 다음 세대에게 불씨를 건넵니다", titleEnter:"불을 받아 마을로", skip:"건너뛰기", cerDone:"전승 받기",
     sig_idle:"불 지키기", sig_wood:"나무 조각이 튄다", sig_food:"괭이 흙먼지", sig_stone:"돌 불꽃", sig_jade:"옥빛이 떠오른다",
     cerGenT:"세대 교체——불씨가 전해진다", cerGenD:"전승 보너스가 하나씩 공개되고, 가장 큰 것이 마지막에.", cerAgeT:"시대 이정표", cerAgeD:"문명이 새 시대로 들어서며 보너스가 즉시 적용됩니다.",
-    cer_gen:"세대", cer_gen_d:"젊은이가 불을 이어받고 정착지는 계속됩니다", cer_flame:"불씨 레벨", cer_flame_d:"더 밝은 화로, 앞으로 나아가는 문명", cer_pick:"전승 선택", cer_pick_d:"영원히 남길 하나를 골라 주세요", cer_age:"새 시대", cer_age_d:"정착지 전체가 새 시대로", cer_ageBonus:"전체 생산 보너스", cer_ageBonus_d:"이 시대의 영구 보너스", cer_ageTotal:"누적 시대 배율", cer_ageTotal_d:"모든 시대 보너스를 합산", cer_leg_d:"보유 전승——영구 적용"
+    cer_gen:"세대", cer_gen_d:"젊은이가 불을 이어받고 정착지는 계속됩니다", cer_flame:"불씨 레벨", cer_flame_d:"더 밝은 화로, 앞으로 나아가는 문명", cer_pick:"전승 선택", cer_pick_d:"영원히 남길 하나를 골라 주세요", cer_age:"새 시대", cer_age_d:"정착지 전체가 새 시대로", cer_ageBonus:"전체 생산 보너스", cer_ageBonus_d:"이 시대의 영구 보너스", cer_ageTotal:"누적 시대 배율", cer_ageTotal_d:"모든 시대 보너스를 합산", cer_leg_d:"보유 전승——영구 적용",
+    starterTitle:"스타터 팩", starterBuy:"팩 구매", itemKindling:"불씨", itemMats:"자재", itemWood:"나무", itemStone:"돌",
+    itemSkin:"외형 「불지기」",
+    starterValue:"가치 앵커: 불씨 200 ≈ 시작 불씨 비축량 · 자재는 당일 사용 가능 · 외형은 수치 없음",
+    starterNote:"가격 앵커 표시 — 실제 결제 미연결, 청구 없음 · 내용 고정, 무작위 없음 · 1회 한정, 구매 후 사라짐",
+    walletKindling:"불씨 잔액", kindling:"불씨", skinEquip:"장착", skinEquipped:"장착 중", skinZero:"외형 전용 · 수치 없음"
   }
 };
 var LANG_KEY = "yu-jiang-xin-huo-lang";
@@ -520,6 +595,8 @@ function freshState(){
     jobs:{ idle:3, wood:0, food:0, stone:0, jade:0 },
     bld:{ hut:0, lumber:0, farm:0, quarry:0, store:0, jadework:0 },
     gen:1, genTime:0, age:0, legacies:[], pendingPicks:0,
+    kindling:0, skinsOwned:[], equippedSkin:"", starterPackOwned:false,
+    ftueDone:false,
     totalBuilt:0, lastSeen:Date.now()
   };
 }
@@ -733,6 +810,8 @@ function drawScene(t){
     else if (working && job === "jade"){ cx.fillStyle = "#4cc79a"; cx.fillRect(w.x+8, py2+8, 4, 4); cx.globalAlpha = 0.45 + 0.3*Math.sin(t/200+w.ph); cx.fillStyle = "#9ff0d2"; cx.fillRect(w.x+6, py2+6, 8, 8); cx.globalAlpha = 1; }
     /* 頭頂工種點：一眼知佢做緊邊行 */
     cx.fillStyle = JOB_COL[job] || "#888"; cx.fillRect(w.x+3, py2-12, 4, 4);
+    /* 外觀「守火人」：換上先畫頭頂金頭帶；身色同工種點一律唔郁 */
+    if (S.equippedSkin === SKIN_ID){ cx.fillStyle = "#e8b33c"; cx.fillRect(w.x, py2-8, 10, 2); }
   });
   /* 工種粒子渲染：四款畫法完全唔同 */
   JPART = JPART.filter(function(p){ return p.life > 0; });
@@ -794,8 +873,19 @@ function popText(txt){
   box.appendChild(s); setTimeout(function(){ s.remove(); }, 1050);
 }
 
+/* FTUE：未派過工 + 未引導完先出；老 save 喺 init 度以進度推斷 ftueDone，唔會誤出 */
+function ftueActive(){
+  if (S.ftueDone) return false;
+  return (S.jobs.wood + S.jobs.food + S.jobs.stone + S.jobs.jade) === 0;
+}
+function syncFtueHint(){
+  var el = document.getElementById("ftueHint");
+  if (el) el.hidden = !ftueActive();
+}
+
 function renderJobs(){
   var rates = computeRates();
+  var ftueOn = ftueActive();
   var html = "";
   JOBS.forEach(function(j){
     var locked = j.needBld && S.bld[j.needBld] < 1;
@@ -809,7 +899,7 @@ function renderJobs(){
       "<div class='stepper'>" +
       "<button type='button' data-job='" + j.id + "' data-d='-1' aria-label='-1' " + (S.jobs[j.id]<=0||locked?"disabled":"") + ">−</button>" +
       "<span class='cnt'>" + S.jobs[j.id] + "</span>" +
-      "<button type='button' data-job='" + j.id + "' data-d='1' aria-label='+1' " + (S.jobs.idle<=0&&j.id!=="idle"||locked?"disabled":"") + ">＋</button>" +
+      "<button type='button' data-job='" + j.id + "' data-d='1' aria-label='+1'" + (ftueOn && j.id==="wood" ? " class='ftue-pulse'" : "") + " " + (S.jobs.idle<=0&&j.id!=="idle"||locked?"disabled":"") + ">＋</button>" +
       "</div></div>";
   });
   $("jobList").innerHTML = html;
@@ -916,12 +1006,15 @@ function render(){
   $("genTimer").textContent = Math.ceil(GEN_SECONDS - S.genTime) + "s";
   var sp = $("statePill");
   sp.textContent = rates.hungry ? T("hungry") : "🍚 " + T("fed");
+  $("kindPill").textContent = S.kindling;
+  updateStarterUI();
+  syncFtueHint();
   renderLists();
 }
 /* 列表只喺狀態簽名變嗰陣先重畫——掣唔會喺手指底下被換走 */
 var _listSig = "";
 function renderLists(){
-  var sig = JSON.stringify([S.jobs, S.bld, S.gen, S.age, S.legacies, lang,
+  var sig = JSON.stringify([S.jobs, S.bld, S.gen, S.age, S.legacies, lang, S.ftueDone ? 1 : 0,
     BUILDINGS.map(function(b){ return canAfford(bldCost(b)) ? 1 : 0; }).join(""),
     popTotal() >= popCap() ? 1 : 0, S.res.food >= recruitCost() ? 1 : 0,
     computeRates().hungry ? 1 : 0]);
@@ -930,6 +1023,64 @@ function renderLists(){
   renderJobs(); renderBlds(); renderAges();
 }
 
+
+/* ---------- 新手禮包：固定內容、零隨機、一次性、US$0.99 價格錨（未接真付款） ---------- */
+var SKIN_ID = "flame-keeper";
+var _starterItemsCache = "";
+function starterItemsHTML(){
+  return T("itemKindling") + " <span class='mono'>×200</span> · " +
+    T("itemMats") + " " + T("itemWood") + " <span class='mono'>×50</span> / " + T("itemStone") + " <span class='mono'>×30</span> · " +
+    T("itemSkin") + " <span class='mono'>×1</span>";
+}
+/* cheap + idempotent；由 render() call。買入掣 label 由呢度接管：tester 未解鎖時同步 textContent 同 data-dawn-orig 做 T("starterBuy")，令 TESTER UNLOCK 嘅 scanPacks restore 唔打架；已解鎖時完全唔掂粒掣（scanPacks 擁有佢） */
+function updateStarterUI(){
+  var bb = $("btnBuyStarter");
+  if (bb){
+    var testerOn = !!(window.dawnTesterUnlocked && window.dawnTesterUnlocked());
+    if (!testerOn){
+      var blab = T("starterBuy");
+      if (bb.textContent !== blab) bb.textContent = blab;
+      if (bb.getAttribute("data-dawn-orig") !== blab) bb.setAttribute("data-dawn-orig", blab);
+    }
+  }
+  var card = $("starterCard");
+  if (card){
+    var hide = !!S.starterPackOwned;
+    if ((card.style.display === "none") !== hide) card.style.display = hide ? "none" : "";
+    var ih = starterItemsHTML();
+    if (ih !== _starterItemsCache){ _starterItemsCache = ih; $("starterItems").innerHTML = ih; }
+  }
+  var bal = $("invKindBal"); if (bal) bal.textContent = S.kindling;
+  var owned = S.skinsOwned.indexOf(SKIN_ID) >= 0;
+  var sp = $("skinPill"); if (sp && sp.hidden === owned) sp.hidden = !owned;
+  var eb = $("btnEquipSkin");
+  if (eb){
+    if (eb.hidden === owned) eb.hidden = !owned;
+    var lab = S.equippedSkin === SKIN_ID ? T("skinEquipped") : T("skinEquip");
+    if (eb.textContent !== lab) eb.textContent = lab;
+  }
+}
+/* 唯一購買路徑：已擁有即 return false，唔重發 */
+function buyStarterPack(){
+  if (S.starterPackOwned) return false;
+  S.kindling += 200;
+  S.res.wood = Math.min(cap("wood"), S.res.wood + 50);
+  S.res.stone = Math.min(cap("stone"), S.res.stone + 30);
+  if (S.skinsOwned.indexOf(SKIN_ID) < 0) S.skinsOwned.push(SKIN_ID);
+  S.starterPackOwned = true;
+  save(); updateStarterUI(); render();
+  return true;
+}
+window.buyStarterPack = buyStarterPack;
+function equipSkin(){
+  if (S.skinsOwned.indexOf(SKIN_ID) < 0) return false;
+  S.equippedSkin = S.equippedSkin === SKIN_ID ? "" : SKIN_ID;
+  save(); updateStarterUI();
+  return true;
+}
+window.equipSkin = equipSkin;
+$("btnBuyStarter").addEventListener("click", function(){ buyStarterPack(); });
+$("btnEquipSkin").addEventListener("click", function(){ equipSkin(); });
 
 /* ---------- 獎勵儀式：逐項彈出、計數跳升、最大壓軸、可跳過 ---------- */
 var CERQ = [], cerActive = false, cerTimers = [], cerDoneCb = null;
@@ -1066,7 +1217,7 @@ document.addEventListener("click", function(e){
   var jb = e.target.closest("[data-job]");
   if (jb && !jb.disabled){
     var jid = jb.getAttribute("data-job"), d = parseInt(jb.getAttribute("data-d"), 10);
-    if (d > 0 && jid !== "idle" && S.jobs.idle > 0){ S.jobs.idle--; S.jobs[jid]++; beep(520, 0.06, "square", 0.03); }
+    if (d > 0 && jid !== "idle" && S.jobs.idle > 0){ S.jobs.idle--; S.jobs[jid]++; S.ftueDone = true; beep(520, 0.06, "square", 0.03); }
     else if (d > 0 && jid === "idle"){ /* idle 冇得加 */ }
     else if (d < 0 && S.jobs[jid] > 0){
       if (jid === "idle"){ /* 將閒坐減去 = 要有人手先得，唔做 */ }
@@ -1134,7 +1285,7 @@ $("titleEnter").addEventListener("click", function(){
   var pj = page("jobs"), pb = page("build"), pa = page("ages");
   var secs = document.querySelectorAll("h2.sec");
   var eatNote = $("recruitBtn").nextElementSibling;
-  pj.appendChild(secs[0]); pj.appendChild($("jobList")); pj.appendChild($("recruitBtn")); pj.appendChild(eatNote);
+  pj.appendChild(secs[0]); pj.appendChild($("ftueHint")); pj.appendChild($("jobList")); pj.appendChild($("recruitBtn")); pj.appendChild(eatNote);
   pb.appendChild(secs[1]); pb.appendChild($("bldList"));
   pa.appendChild(secs[2]); pa.appendChild($("genNoteP")); pa.appendChild($("ageList"));
   pa.appendChild($("legacyList")); pa.appendChild(document.querySelector(".foot"));
@@ -1171,6 +1322,14 @@ function spawnBurst(x, y, n, cols){
   var loaded = load();
   if (loaded){
     S = loaded;
+    /* 老 save 冇 ftueDone 欄位（default false）：有任何進度即視為已引導，唔好誤出 FTUE */
+    if (!S.ftueDone){
+      var hasProgress = (S.jobs.wood + S.jobs.food + S.jobs.stone + S.jobs.jade) > 0 ||
+        S.totalBuilt > 0 || S.gen > 1 || S.age > 0 || S.legacies.length > 0 || S.pendingPicks > 0 ||
+        S.kindling > 0 || !!S.starterPackOwned ||
+        ["hut","lumber","farm","quarry","store","jadework"].some(function(bid){ return S.bld[bid] > 0; });
+      if (hasProgress) S.ftueDone = true;
+    }
     var awayS = Math.max(0, (Date.now() - (S.lastSeen || Date.now())) / 1000);
     if (awayS >= 60){
       var eff = Math.min(awayS, OFFLINE_CAP_S);
