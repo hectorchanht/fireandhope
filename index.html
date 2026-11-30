@@ -55,7 +55,7 @@ button{font-family:inherit;cursor:pointer;min-height:44px;min-width:44px}
 
 /* scene */
 .scene{position:relative;margin-top:10px;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:#0f1a16;box-shadow:var(--shadow)}
-canvas#cv{display:block;width:100%;height:124px;image-rendering:pixelated}
+canvas#cv{display:block;width:100%;height:clamp(210px, 60vw, 320px);image-rendering:pixelated}
 .sceneTag{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap}
 .sceneTag .pill{background:rgba(10,14,12,.82);color:#ffe9c9;border-color:rgba(255,233,201,.4);backdrop-filter:none}
 .genbar{height:10px;background:var(--panel);border:2px solid var(--line);border-top:none;border-radius:0 0 10px 10px;overflow:hidden;margin:0 2px}
@@ -164,7 +164,7 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 #flash.go{animation:flashA .5s ease-out}
 @keyframes flashA{0%{opacity:.55}100%{opacity:0}}
 @media (max-height:740px){
-  canvas#cv{height:106px}
+  canvas#cv{height:clamp(200px, 55vw, 280px)}
   .res{padding:4px 3px}.res .amt{font-size:14px}.res .ic{font-size:14px}
   .job{padding:5px 8px}.job .face{width:36px;height:36px;font-size:20px}
   .stepper button{width:42px;height:42px}
@@ -222,7 +222,33 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 .cerBtns{display:flex;gap:8px;margin-top:12px}
 .cerBtns .bigbtn{flex:1}
 .skipBtn{flex:1;border:3px solid var(--line);background:var(--panel);color:var(--ink2);font-weight:900;font-size:15px;border-radius:13px;padding:12px}
-@media (prefers-reduced-motion: reduce){ .pop{animation-duration:.01s} #flash.go{animation-duration:.01s} .res.tick{animation-duration:.01s} .ttl span{animation-duration:.01s} .fp .flameDot{animation-duration:.01s} .cerItem.show{animation-duration:.01s} #titleEnter{animation-duration:.01s} }
+/* ===== Wave 2：目標條／困境條／引導條／派工回饋 ===== */
+#goalBar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;flex:none}
+.gpill{flex:1 1 0;min-width:0;background:var(--panel);border:2px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:var(--shadow)}
+#dilemmaBar{display:flex;align-items:center;gap:9px;background:var(--danger-bg);border:2px solid var(--danger);border-radius:12px;padding:8px 11px;margin-top:8px;font-size:13px;font-weight:700;line-height:1.5;box-shadow:var(--shadow);flex:none}
+#dilemmaBar[hidden]{display:none!important}
+#dilTxt{flex:1;min-width:0}
+#dilBtn{flex:none;border:2px solid var(--danger);background:var(--danger);color:#fff;border-radius:99px;padding:5px 14px;font-weight:900;font-size:13px;min-height:38px}
+#guideBar{display:flex;align-items:center;gap:9px;background:var(--jade-bg);border:2px solid var(--jade);border-radius:12px;padding:8px 11px;margin-top:8px;font-size:13px;font-weight:700;line-height:1.5;box-shadow:var(--shadow);flex:none}
+#guideBar[hidden]{display:none!important}
+.gDots{display:flex;gap:5px;flex:none}
+.gdot{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.gdot.on{background:var(--jade)}
+.gdot.cur{background:var(--flame);animation:ftueDot 1.2s ease-in-out infinite}
+#guideTxt{flex:1;min-width:0}
+#guideSkip{flex:none;border:2px solid var(--jade);background:transparent;color:var(--jade);border-radius:99px;padding:4px 12px;font-weight:900;font-size:12px;min-height:34px}
+#ftueSkip{flex:none;margin-left:auto;border:2px solid var(--flame);background:transparent;color:var(--flame);border-radius:99px;padding:3px 11px;font-weight:900;font-size:12px;min-height:32px;min-width:0}
+.res .rate.rateflash{animation:rateFlash .6s ease-out}
+@keyframes rateFlash{30%{background:var(--flame);color:#fff;transform:scale(1.22)}}
+.job.dilemma-hl{border-color:var(--danger);animation:dilPulse 1.1s ease-in-out infinite}
+@keyframes dilPulse{50%{box-shadow:0 0 0 5px rgba(179,55,42,.35)}}
+.job.guide-hl{border-color:var(--jade);animation:guidePulse 1.4s ease-in-out infinite}
+@keyframes guidePulse{50%{box-shadow:0 0 0 5px rgba(31,122,92,.30)}}
+.bcard.dilemma-hl{border-color:var(--danger);box-shadow:0 0 0 4px rgba(179,55,42,.35)}
+#pickRitual{cursor:pointer;text-align:center;padding:6px 0 2px}
+#pickRitual[hidden]{display:none!important}
+#pickRitual .ritualTxt{font-size:15.5px;font-weight:900;color:var(--ink);margin:2px 0 8px}
+@media (prefers-reduced-motion: reduce){ .pop{animation-duration:.01s} #flash.go{animation-duration:.01s} .res.tick{animation-duration:.01s} .ttl span{animation-duration:.01s} .fp .flameDot{animation-duration:.01s} .cerItem.show{animation-duration:.01s} #titleEnter{animation-duration:.01s} .res .rate.rateflash{animation-duration:.01s} .job.dilemma-hl{animation:none} .job.guide-hl{animation:none} .gdot.cur{animation:none} }
 </style>
 <meta name="description" content="玉降系列聚落傳承遊戲 — 派工、起村、一代傳一代，守住唔熄嘅火。免費即玩｜繁中・English・日本語・한국어" />
 <meta property="og:title" content="薪火 Fire and Hope｜玉降 JadeFall" />
@@ -266,7 +292,7 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 
   <!-- 聚落畫面 -->
   <div class="scene" id="sceneBox">
-    <canvas id="cv" width="720" height="380"></canvas>
+    <canvas id="cv" width="720" height="430"></canvas>
     <div class="sceneTag">
       <span class="pill" id="agePill">🔥 火種紀</span>
       <span class="pill" id="statePill">🍚 食糧充足</span>
@@ -274,6 +300,24 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
   </div>
   <div class="genbar"><i id="genFill"></i></div>
   <p class="sub" id="genNoteP" style="margin-top:6px"><span data-t="genNext">下一代傳承</span> <span class="mono" id="genTimer" style="font-weight:700;color:var(--flame)">100s</span> · <span data-t="genNote">世代交替唔會重置聚落——建築、資源全部保留，傳承加成永久累積。</span></p>
+
+  <!-- 目標條：火勢／下一代／下一紀年，一眼睇晒 -->
+  <div id="goalBar">
+    <span class="gpill" id="goalFire"></span>
+    <span class="gpill" id="goalGen"></span>
+    <span class="gpill" id="goalAge"></span>
+  </div>
+  <!-- 困境條：真狀態觸發，即時指向解法 -->
+  <div id="dilemmaBar" hidden>
+    <span id="dilTxt"></span>
+    <button type="button" id="dilBtn"></button>
+  </div>
+  <!-- 引導條：FTUE 之後嘅延續引導（步驟 2–4） -->
+  <div id="guideBar" hidden>
+    <span class="gDots" aria-hidden="true"><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i></span>
+    <span id="guideTxt"></span>
+    <button type="button" id="guideSkip" data-t="guideSkip">跳過引導</button>
+  </div>
 
   <!-- 一畫面法：tab 分頁（JS 會將各 section 搬入分頁） -->
   <nav class="tabbar" id="tabbar">
@@ -284,7 +328,7 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 
   <!-- 分工 -->
   <h2 class="sec"><span data-t="jobsT">村民分工</span> <small data-t="jobsS">撳 ＋／－ 即刻轉工，產率即刻跟住變</small></h2>
-  <div id="ftueHint" class="ftue-hint" hidden><span class="ftue-dot" aria-hidden="true"></span><span data-t="ftueHint">第一步：先派一位村民去伐木 — 撳高亮嗰個 ＋ 掣</span></div>
+  <div id="ftueHint" class="ftue-hint" hidden><span class="ftue-dot" aria-hidden="true"></span><span data-t="ftueHint">第一步：先派一位村民去伐木 — 撳高亮嗰個 ＋ 掣</span><button type="button" id="ftueSkip" data-t="guideSkip">跳過引導</button></div>
   <div id="jobList"></div>
   <button class="recruit" id="recruitBtn" type="button"></button>
   <p class="sub" style="margin-top:6px"><span data-t="eatNote">每名村民每秒食</span> <span class="mono" style="font-weight:700">0.12 🌾</span> · <span data-t="eatNote2">食糧見底唔會餓死人，但全體產率減半——印喺畫面上，唔會靜靜雞扣。</span></p>
@@ -319,7 +363,11 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
   <div class="sheet">
     <h3>🕯 <span data-t="pickT">世代交替——揀一樣傳落去</span></h3>
     <p data-t="pickD">老人退落嚟，新一代接火。以下加成永久生效、永不倒退，聚落一切保留。</p>
-    <div id="pickList"></div>
+    <div id="pickRitual" hidden>
+      <div class="fp" aria-hidden="true"><span class="fig">🧓</span><span class="track"><span class="flameDot">🔥</span></span><span class="fig">🧒</span></div>
+      <p class="ritualTxt" data-t="pickRitual">老人退落嚟，新一代接火——</p>
+    </div>
+    <div id="pickBody"><div id="pickList"></div></div>
   </div>
 </div>
 
@@ -450,7 +498,18 @@ var I18N = {
     itemSkin:"外觀「守火人」",
     starterValue:"價值錨：薪火 200 ≈ 開局火種存量 · 建材即日可用 · 外觀零數值",
     starterNote:"價格錨展示位 — 未接真付款，不會真扣數 · 固定內容、零隨機 · 一次性，買完即消失",
-    walletKindling:"薪火結餘", kindling:"薪火", skinEquip:"換上", skinEquipped:"已換上", skinZero:"純外觀 · 零數值"
+    walletKindling:"薪火結餘", kindling:"薪火", skinEquip:"換上", skinEquipped:"已換上", skinZero:"純外觀 · 零數值",
+    goalFire:"火勢", fireStrong:"旺", fireSteady:"穩", fireYoung:"初生", fireWeak:"弱・斷糧減半",
+    goalNext:"下一代", goalAge:"下一紀年", goalAgeDone:"條件已齊", goalAgeFinal:"最終紀年",
+    pickRitual:"老人退落嚟，新一代接火——",
+    dilHungry:"穀見底 — 全體產率 ×0.5，火勢轉弱。派人去耕作，糧一返嚟即刻回復。",
+    dilFoodLow:"穀就快見底（約 {s} 秒）— 而家加派耕作，就唔使捱產率減半。",
+    dilPopFull:"人口已滿 — 起多間草棚先可以再招人。", dilGoFood:"去派耕作", dilGoBuild:"去起草棚",
+    guideSkip:"跳過引導",
+    guide2:"睇住佢行去樹邊開工 — 木會自己入倉，唔使你㩒",
+    guide3:"再派一位去耕作 — 斷糧會令全體產率減半，糧要行先",
+    guide4:"捱到第一次世代交替 — 新一代接火嗰陣，揀一樣傳承傳落去",
+    guideDoneToast:"引導完成 — 聚落交俾你喇 🔥"
   },
   en: {
     flame:"Flame", gen:"Gen", genNext:"Next generation in", genNote:"Generations never reset the settlement — buildings and stores stay; legacy bonuses stack forever.",
@@ -488,7 +547,18 @@ var I18N = {
     itemSkin:"Skin \"Flame-Keeper\"",
     starterValue:"Value anchor: 200 kindling ≈ opening flame store · materials usable today · skin has zero stats",
     starterNote:"Price-anchor display — no real payment wired, no charge · Fixed contents, no randomness · One-time, gone once bought",
-    walletKindling:"Kindling balance", kindling:"Kindling", skinEquip:"Equip", skinEquipped:"Equipped", skinZero:"Cosmetic only · zero stats"
+    walletKindling:"Kindling balance", kindling:"Kindling", skinEquip:"Equip", skinEquipped:"Equipped", skinZero:"Cosmetic only · zero stats",
+    goalFire:"Fire", fireStrong:"Strong", fireSteady:"Steady", fireYoung:"Newborn", fireWeak:"Weak · starving halves output",
+    goalNext:"Next generation", goalAge:"Next age", goalAgeDone:"Requirements met", goalAgeFinal:"Final age",
+    pickRitual:"The elder steps back; a new generation takes the flame",
+    dilHungry:"Food is gone — all output ×0.5 and the flame weakens. Send someone to farm; output recovers the moment food returns.",
+    dilFoodLow:"Food runs out in ~{s}s — add a farmer now to avoid halved output.",
+    dilPopFull:"Population is full — build another hut to recruit more.", dilGoFood:"Assign a farmer", dilGoBuild:"Build a hut",
+    guideSkip:"Skip guide",
+    guide2:"Watch him walk to the trees and start — wood flows in on its own",
+    guide3:"Send one more to farm — running out of food halves everyone's output",
+    guide4:"Last until the first generation turn — when the new generation takes the flame, choose a legacy to pass on",
+    guideDoneToast:"Guide complete — the settlement is yours 🔥"
   },
   ja: {
     flame:"薪火", gen:"世代", genNext:"次の世代まで", genNote:"世代交代で集落はリセットされません——建物も資源も残り、伝承ボーナスは永久に積み上がります。",
@@ -526,7 +596,18 @@ var I18N = {
     itemSkin:"外見「火守り」",
     starterValue:"価値アンカー：薪火200 ≈ 初期の火種備蓄 · 資材は即使用可 · 外見は数値ゼロ",
     starterNote:"価格アンカー表示 — 実決済未接続、請求なし · 内容固定、ランダムなし · 一回限り、購入後は消える",
-    walletKindling:"薪火残高", kindling:"薪火", skinEquip:"装着する", skinEquipped:"装着中", skinZero:"見た目のみ · 数値ゼロ"
+    walletKindling:"薪火残高", kindling:"薪火", skinEquip:"装着する", skinEquipped:"装着中", skinZero:"見た目のみ · 数値ゼロ",
+    goalFire:"火の勢い", fireStrong:"盛ん", fireSteady:"安定", fireYoung:"生まれたて", fireWeak:"弱い・飢えで生産半減",
+    goalNext:"次の世代", goalAge:"次の時代", goalAgeDone:"条件達成", goalAgeFinal:"最終時代",
+    pickRitual:"長老が退き、新しい世代が火を受け継ぐ",
+    dilHungry:"食料が尽きました — 全生産 ×0.5、火も弱まります。耕作に人を回せば、食料が戻った瞬間に回復します。",
+    dilFoodLow:"食料はあと約{s}秒 — 今耕作を増やせば半減を避けられます。",
+    dilPopFull:"人口が満員です — 小屋を建てると人を増やせます。", dilGoFood:"耕作に回す", dilGoBuild:"小屋を建てる",
+    guideSkip:"ガイドをスキップ",
+    guide2:"木のそばへ歩いて働くのを見よう — 木は自動で入ってくる",
+    guide3:"もう一人を耕作へ — 食料が尽きると全員の生産が半分になります",
+    guide4:"最初の世代交代まで持ちこたえよう — 新世代が火を受け継ぐとき、伝承を一つ選ぶ",
+    guideDoneToast:"ガイド完了 — 集落はあなたのもの 🔥"
   },
   ko: {
     flame:"불씨", gen:"세대", genNext:"다음 세대까지", genNote:"세대가 바뀌어도 정착지는 초기화되지 않습니다——건물과 자원은 그대로 남고, 전승 보너스는 영구히 쌓입니다.",
@@ -564,7 +645,18 @@ var I18N = {
     itemSkin:"외형 「불지기」",
     starterValue:"가치 앵커: 불씨 200 ≈ 시작 불씨 비축량 · 자재는 당일 사용 가능 · 외형은 수치 없음",
     starterNote:"가격 앵커 표시 — 실제 결제 미연결, 청구 없음 · 내용 고정, 무작위 없음 · 1회 한정, 구매 후 사라짐",
-    walletKindling:"불씨 잔액", kindling:"불씨", skinEquip:"장착", skinEquipped:"장착 중", skinZero:"외형 전용 · 수치 없음"
+    walletKindling:"불씨 잔액", kindling:"불씨", skinEquip:"장착", skinEquipped:"장착 중", skinZero:"외형 전용 · 수치 없음",
+    goalFire:"불세", fireStrong:"왕성", fireSteady:"안정", fireYoung:"갓 태어남", fireWeak:"약함 · 굶주림에 생산 반감",
+    goalNext:"다음 세대", goalAge:"다음 시대", goalAgeDone:"조건 충족", goalAgeFinal:"최종 시대",
+    pickRitual:"어른이 물러나고 새 세대가 불을 이어받는다",
+    dilHungry:"식량이 바닥났습니다 — 전체 생산 ×0.5, 불세도 약해집니다. 경작에 사람을 보내면 식량이 돌아오는 즉시 회복됩니다.",
+    dilFoodLow:"식량이 약 {s}초 남았습니다 — 지금 경작을 늘리면 반감을 피할 수 있습니다.",
+    dilPopFull:"인구가 가득 찼습니다 — 오두막을 더 지어야 사람을 늘릴 수 있습니다.", dilGoFood:"경작 보내기", dilGoBuild:"오두막 짓기",
+    guideSkip:"가이드 건너뛰기",
+    guide2:"나무 곁으로 걸어가 일하는 걸 지켜보세요 — 나무는 저절로 들어옵니다",
+    guide3:"한 명 더 경작으로 — 식량이 떨어지면 모두의 생산이 절반이 됩니다",
+    guide4:"첫 세대 교체까지 버티세요 — 새 세대가 불을 이어받을 때 전승 하나를 고릅니다",
+    guideDoneToast:"가이드 완료 — 정착지는 이제 당신 것 🔥"
   }
 };
 var LANG_KEY = "yu-jiang-xin-huo-lang";
@@ -596,7 +688,7 @@ function freshState(){
     bld:{ hut:0, lumber:0, farm:0, quarry:0, store:0, jadework:0 },
     gen:1, genTime:0, age:0, legacies:[], pendingPicks:0,
     kindling:0, skinsOwned:[], equippedSkin:"", starterPackOwned:false,
-    ftueDone:false,
+    ftueDone:false, guideStep:1, guideDone:false,
     totalBuilt:0, lastSeen:Date.now()
   };
 }
@@ -652,12 +744,14 @@ function canAfford(c){ for (var r in c) if (S.res[r] < c[r]) return false; retur
 function pay(c){ for (var r in c) S.res[r] -= c[r]; }
 
 /* ---------- 存檔 ---------- */
+var SAVE_HAD_GUIDE = true;   /* 舊 save（冇 guideStep 欄位）推斷用 */
 function save(){ S.lastSeen = Date.now(); try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
 function load(){
   try{
     var raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     var d = JSON.parse(raw);
+    SAVE_HAD_GUIDE = !!(d && d.guideStep !== undefined);
     if (!d || d.v !== 1) return null;
     var f = freshState();
     for (var k in f) if (d[k] !== undefined) f[k] = d[k];
@@ -699,6 +793,10 @@ function beep(f, d, type, g){
 }
 
 /* ---------- 畫面：聚落像素場景 ---------- */
+/* 薪火等級：pill／場景／目標條共用同一條公式 */
+function flameLv(){ return 1 + S.age*2 + Math.floor(S.gen/2); }
+function flameTier(lv){ return lv <= 2 ? 1 : lv <= 5 ? 2 : lv <= 9 ? 3 : 4; }
+var LASTASSIGN = null, FUELRUNS = 0, flareT = 0, gatherUntil = 0, ANIMT = 0, _lastDrawT = null, guideWorkT = 0;
 var cv = document.getElementById("cv"), cx = cv.getContext("2d");
 var sparks = [], SMK = [], WALK = [], FLT = [], JPART = [];
 var JOB_ZONE = { wood:[36,118], food:[468,548], stone:[586,652], jade:[668,706], idle:[292,428] };
@@ -708,6 +806,14 @@ var WALK_COLS = ["#c96f4a","#7a9e4f","#5d7fa8","#b98a3e","#a85d7a","#4f8f7a"];
 function drawScene(t){
   var W = cv.width, H = cv.height;
   var GY = H - 62;               /* 地面線 */
+  var RATES = computeRates();
+  var hungryNow = !!RATES.hungry;
+  var spdF = hungryNow ? 0.6 : 1;   /* 飢餓：純視覺減速，產率減半已喺公式度 */
+  var dtF = _lastDrawT === null ? 0.016 : Math.min(0.05, (t - _lastDrawT) / 1000); _lastDrawT = t;
+  ANIMT += dtF * 1000 * spdF;
+  if (flareT > 0) flareT = Math.max(0, flareT - dtF);
+  var gathering = Date.now() < gatherUntil;
+  var fireX = W/2;
   cx.fillStyle = "#0d1512"; cx.fillRect(0,0,W,H);
   /* 星 */
   cx.fillStyle = "#2c4438";
@@ -747,71 +853,105 @@ function drawScene(t){
   cx.fillStyle = "#3a3f45"; cx.fillRect(fx-44, fy+14, 88, 9);
   cx.fillStyle = "#5d4a2e";
   cx.fillRect(fx-29, fy+7, 58, 8); cx.fillRect(fx-21, fy+1, 42, 8);
-  var fl = 1 + Math.min(2.0, S.gen*0.1 + S.bld.lumber*0.13);
-  var fh = (22 + Math.sin(t/160)*4) * fl;
-  cx.fillStyle = "#d95d1e"; cx.fillRect(fx-12, fy+13-fh, 24, fh);
-  cx.fillStyle = "#f59e42"; cx.fillRect(fx-7, fy+13-fh*0.72, 14, fh*0.72);
-  cx.fillStyle = "#ffd98a"; cx.fillRect(fx-3, fy+13-fh*0.42, 7, fh*0.42);
-  /* 工地景物：樹／田／石堆／玉脈——工種一眼分得出 */
-  cx.fillStyle = "#2e4a26"; cx.fillRect(52, GY-58, 8, 30); cx.fillRect(88, GY-50, 7, 24);
-  cx.fillStyle = "#3d6b31"; cx.fillRect(38, GY-84, 36, 30); cx.fillRect(76, GY-74, 30, 26);
-  cx.fillStyle = "#7a8c1e"; for (var fi=0; fi<4; fi++) cx.fillRect(474 + fi*19, GY+22, 13, 5);
-  cx.fillStyle = "#59636e"; cx.fillRect(592, GY-16, 34, 16); cx.fillRect(604, GY-27, 20, 12);
-  cx.fillStyle = "#1f7a5c"; cx.fillRect(676, GY-13, 22, 13); cx.fillStyle = "#4cc79a"; cx.fillRect(682, GY-19, 4, 6); cx.fillRect(691, GY-16, 3, 4);
+  /* 火係主角：大細只跟印明嘅薪火等級（tier 分段），飢餓去飽和兼縮細，添柴嗰下 flare */
+  var flv = flameLv(), ftier = flameTier(flv);
+  var fh = [0,30,46,64,84][ftier] * (1 + 0.08*Math.sin(t/160)) * (hungryNow ? 0.62 : 1) * (flareT > 0 ? 1.25 : 1);
+  var fw2 = [0,30,42,56,72][ftier] * (flareT > 0 ? 1.12 : 1);
+  var fcols = hungryNow ? ["#7d6a58","#9a7c55","#c9b18c"] : ["#d95d1e","#f59e42","#ffd98a"];
+  cx.fillStyle = fcols[0]; cx.fillRect(fx-fw2/2, fy+13-fh, fw2, fh);
+  cx.fillStyle = fcols[1]; cx.fillRect(fx-fw2*0.30, fy+13-fh*0.72, fw2*0.6, fh*0.72);
+  cx.fillStyle = fcols[2]; cx.fillRect(fx-fw2*0.16, fy+13-fh*0.45, fw2*0.32, fh*0.45);
+  /* 小徑：由火塘通去各工位嘅淺色地面提示 */
+  cx.fillStyle = "rgba(216,188,132,.16)";
+  cx.fillRect(70, GY+26, W-140, 9);
+  cx.fillRect(fireX-46, GY+18, 92, 24);
+  cx.fillRect(486, GY+8, 8, 30); cx.fillRect(606, GY+8, 8, 26); cx.fillRect(682, GY+8, 8, 24);
+  /* 工地景物：樹／田／石堆／玉脈——工種一眼分得出，畫大畫清楚 */
+  cx.fillStyle = "#2e4a26"; cx.fillRect(54, GY-48, 12, 48); cx.fillRect(100, GY-40, 10, 40);
+  cx.fillStyle = "#3d6b31"; cx.fillRect(26, GY-122, 66, 50); cx.fillRect(80, GY-106, 52, 42);
+  cx.fillStyle = "#4c7d3a"; cx.fillRect(40, GY-110, 30, 22); cx.fillRect(94, GY-94, 24, 18);
+  cx.fillStyle = "#7a8c1e"; for (var fi=0; fi<4; fi++){ cx.fillRect(470 + fi*20, GY+20, 15, 6); cx.fillRect(478 + fi*20, GY+36, 15, 6); }
+  cx.fillStyle = "#59636e"; cx.fillRect(588, GY-26, 54, 26); cx.fillRect(600, GY-44, 32, 19); cx.fillRect(640, GY-14, 16, 14);
+  cx.fillStyle = "#78838e"; cx.fillRect(606, GY-38, 12, 10);
+  cx.fillStyle = "#1f7a5c"; cx.fillRect(670, GY-22, 36, 22); cx.fillStyle = "#4cc79a"; cx.fillRect(679, GY-34, 6, 12); cx.fillRect(691, GY-29, 5, 8); cx.fillRect(700, GY-25, 4, 6);
   /* 村民：分工種——去自己工地、用自己動作、飛自己嘅粒子簽名 */
   var want = [];
-  JOBS.forEach(function(j){ var n = Math.min(S.jobs[j.id], 4); for (var q=0;q<n;q++) want.push(j.id); });
-  want = want.slice(0, 12);
+  JOBS.forEach(function(j){ var n = Math.min(S.jobs[j.id], 5); for (var q=0;q<n;q++) want.push(j.id); });
+  want = want.slice(0, 14);
   while (WALK.length < want.length)
     WALK.push({ x: 30 + Math.random()*(W-60), tx: null, job: null, mode: "walk", wt: 0,
       lane: WALK.length % 3, ph: Math.random()*6.28, pause: 0 });
   if (WALK.length > want.length) WALK.length = want.length;
   WALK.forEach(function(w, wi){
-    var job = want[wi]; w.job = job;
-    var zone = JOB_ZONE[job] || JOB_ZONE.idle;
-    if (w.tx === null || w.tx < zone[0] || w.tx > zone[1]) w.tx = zone[0] + Math.random()*(zone[1]-zone[0]);
-    if (w.mode === "walk"){
+    var oldJob = w.job; var job = want[wi]; w.job = job;
+    /* 轉工即時反應：job 一變即刻起步行去新工位，唔等手頭工作週期（wt）做完 */
+    if (oldJob !== null && oldJob !== job && w.mode !== "carry"){
+      var jz = gathering ? [fireX-80, fireX+80] : (JOB_ZONE[job] || JOB_ZONE.idle);
+      w.mode = "walk"; w.tx = jz[0] + Math.random()*(jz[1]-jz[0]);
+    }
+    if (w.mode === "carry" && job !== "wood") w.mode = "walk";
+    var zone = gathering ? [fireX-80, fireX+80] : (JOB_ZONE[job] || JOB_ZONE.idle);
+    if (w.mode !== "carry" && (w.tx === null || w.tx < zone[0] || w.tx > zone[1])) w.tx = zone[0] + Math.random()*(zone[1]-zone[0]);
+    if (w.mode === "walk" || w.mode === "carry"){
       var dx = w.tx - w.x;
-      if (Math.abs(dx) < 3){ w.mode = "work"; w.wt = 150 + Math.random()*180; }
-      else w.x += Math.sign(dx) * 0.55;
+      if (Math.abs(dx) < 3){
+        if (w.mode === "carry"){ flareT = 0.9; FUELRUNS++; w.mode = "walk"; var wz2 = JOB_ZONE.wood; w.tx = wz2[0] + Math.random()*(wz2[1]-wz2[0]); }
+        else { w.mode = "work"; w.wt = 150 + Math.random()*180; }
+      }
+      else w.x += Math.sign(dx) * 0.55 * spdF;
     } else {
-      w.wt--;
+      if (w.x < zone[0] - 8 || w.x > zone[1] + 8) w.mode = "walk";   /* 改派咗：唔准原地變身，即刻行去新工位 */
+      w.wt -= spdF;
       /* 粒子簽名：每工種一款，唔共用 */
       if (Math.random() < 0.10 && JPART.length < 130){
-        var px = w.x + 5, py = GY + 2 + w.lane*13;
+        var px = w.x + 8, py = GY + 4 + w.lane*13;
         if (job === "wood") for (var c1=0;c1<3;c1++) JPART.push({ty:"chip", x:px+8, y:py-4, vx:(Math.random()-0.3)*1.6, vy:-(0.8+Math.random()*1.3), life:1, rot:Math.random()*3, vr:(Math.random()-0.5)*0.3});
         else if (job === "stone") for (var c2=0;c2<3;c2++) JPART.push({ty:"spark", x:px+9, y:py-2, vx:(Math.random()-0.5)*2.6, vy:-(0.5+Math.random()*1.6), life:1});
         else if (job === "food") JPART.push({ty:"dust", x:px+6, y:py+8, vx:(Math.random()-0.5)*0.7, vy:-(0.3+Math.random()*0.5), life:1});
         else if (job === "jade") JPART.push({ty:"glow", x:px+2+Math.random()*7, y:py+6, vx:0, vy:-(0.35+Math.random()*0.4), life:1});
         else if (Math.random() < 0.4) JPART.push({ty:"ember", x:px+4, y:py-2, vx:0, vy:-(0.4+Math.random()*0.4), life:1});
       }
-      if (w.wt <= 0){ w.mode = "walk"; w.tx = zone[0] + Math.random()*(zone[1]-zone[0]); }
+      if (w.wt <= 0){
+        /* 伐木週期完結 → 抱木去火邊添柴（flare）；其餘工種就行去工位另一點 */
+        if (job === "wood" && !gathering){ w.mode = "carry"; w.tx = fireX + (w.x < fireX ? -56 : 56); }
+        else { w.mode = "walk"; w.tx = zone[0] + Math.random()*(zone[1]-zone[0]); }
+      }
     }
     var working = w.mode === "work";
-    var sw = working ? Math.sin(t/150 + w.ph) : 0;            /* 揮動相位 */
+    var sw = working ? Math.sin(ANIMT/150 + w.ph) : 0;            /* 揮動相位 */
     var bob = 0, crouch = 0;
-    if (!working) bob = Math.abs(Math.sin(t/110 + w.ph)) * 3;
-    else if (job === "food") crouch = Math.max(0, sw) * 4;    /* 耕作：彎腰鋤地 */
-    else if (job === "jade") crouch = 2.5 + Math.sin(t/300 + w.ph) * 1.2; /* 拾玉：蹲低尋玉 */
-    else if (job === "idle") bob = Math.sin(t/500 + w.ph) * 0.8;          /* 閒坐：守火慢晃 */
-    var py2 = GY + 8 + w.lane * 13 - bob + crouch;
+    if (!working) bob = Math.abs(Math.sin(ANIMT/110 + w.ph)) * 4;
+    else if (job === "food") crouch = Math.max(0, sw) * 6;    /* 耕作：彎腰鋤地 */
+    else if (job === "jade") crouch = 3.5 + Math.sin(ANIMT/300 + w.ph) * 1.6; /* 拾玉：蹲低尋玉 */
+    else if (job === "idle") bob = Math.sin(ANIMT/500 + w.ph) * 1.2;          /* 閒坐：守火慢晃 */
+    var py2 = GY + 6 + w.lane * 13 - bob + crouch;
+    /* 派工脈衝圈：啱啱被改派嗰個，腳下 1.2 秒擴散一圈 */
+    if (w.pulseUntil && Date.now() < w.pulseUntil){
+      var pk2 = 1 - (w.pulseUntil - Date.now()) / 1200;
+      cx.globalAlpha = Math.max(0, 1 - pk2) * 0.85;
+      cx.strokeStyle = "#ffd98a"; cx.lineWidth = 2;
+      cx.beginPath(); cx.ellipse(w.x + 7, py2 + 24, 6 + pk2 * 15, (6 + pk2 * 15) * 0.36, 0, 0, 6.3); cx.stroke();
+      cx.globalAlpha = 1;
+    }
     cx.fillStyle = "#3a2e1c";
-    if (working && job === "idle"){ cx.fillRect(w.x+1, py2+10, 8, 3); }
-    else if (working){ cx.fillRect(w.x+1, py2+10, 3, 5); cx.fillRect(w.x+6, py2+10, 3, 5); }
-    else if (Math.sin(t/110 + w.ph) > 0){ cx.fillRect(w.x, py2+10, 3, 5); cx.fillRect(w.x+7, py2+9, 3, 5); }
-    else { cx.fillRect(w.x+7, py2+10, 3, 5); cx.fillRect(w.x, py2+9, 3, 5); }
-    cx.fillStyle = JOB_COL[job] || w.col || "#888"; cx.fillRect(w.x, py2, 10, 11);
-    cx.fillStyle = "#e8c39a"; cx.fillRect(w.x+1, py2-7, 8, 7);
-    cx.fillStyle = "#2b2419"; cx.fillRect(w.x+5, py2-4, 2, 2);
+    if (working && job === "idle"){ cx.fillRect(w.x+2, py2+16, 12, 4); }
+    else if (working){ cx.fillRect(w.x+2, py2+16, 4, 7); cx.fillRect(w.x+9, py2+16, 4, 7); }
+    else if (Math.sin(ANIMT/110 + w.ph) > 0){ cx.fillRect(w.x+1, py2+16, 4, 7); cx.fillRect(w.x+10, py2+15, 4, 7); }
+    else { cx.fillRect(w.x+10, py2+16, 4, 7); cx.fillRect(w.x+1, py2+15, 4, 7); }
+    cx.fillStyle = JOB_COL[job] || w.col || "#888"; cx.fillRect(w.x, py2, 15, 16);
+    cx.fillStyle = "#e8c39a"; cx.fillRect(w.x+2, py2-10, 11, 10);
+    cx.fillStyle = "#2b2419"; cx.fillRect(w.x+8, py2-6, 3, 3);
     /* 工具＋動作：斧／鋤／鎬隨揮動相位轉，拾玉手有玉光，閒坐冇工具 */
-    if (working && job === "wood"){ var a1 = -4 + sw*6; cx.fillStyle = "#8a6a3c"; cx.fillRect(w.x+10, py2+1+a1*0.4, 3, 8); cx.fillStyle = "#cfd4cd"; cx.fillRect(w.x+9, py2-2+a1*0.4, 6, 4); }
-    else if (working && job === "stone"){ var a2 = -5 + sw*7; cx.fillStyle = "#8a6a3c"; cx.fillRect(w.x+10, py2+a2*0.4, 7, 3); cx.fillStyle = "#aeb9c4"; cx.fillRect(w.x+15, py2-2+a2*0.4, 3, 7); }
-    else if (working && job === "food"){ cx.fillStyle = "#8a6a3c"; cx.fillRect(w.x+10, py2+4+crouch*0.5, 3, 9); cx.fillStyle = "#7d7466"; cx.fillRect(w.x+8, py2+11+crouch*0.5, 7, 3); }
-    else if (working && job === "jade"){ cx.fillStyle = "#4cc79a"; cx.fillRect(w.x+8, py2+8, 4, 4); cx.globalAlpha = 0.45 + 0.3*Math.sin(t/200+w.ph); cx.fillStyle = "#9ff0d2"; cx.fillRect(w.x+6, py2+6, 8, 8); cx.globalAlpha = 1; }
+    if (working && job === "wood"){ var a1 = -6 + sw*9; cx.fillStyle = "#8a6a3c"; cx.fillRect(w.x+15, py2+2+a1*0.4, 4, 12); cx.fillStyle = "#cfd4cd"; cx.fillRect(w.x+14, py2-3+a1*0.4, 9, 6); }
+    else if (working && job === "stone"){ var a2 = -7 + sw*10; cx.fillStyle = "#8a6a3c"; cx.fillRect(w.x+15, py2+a2*0.4, 10, 4); cx.fillStyle = "#aeb9c4"; cx.fillRect(w.x+23, py2-3+a2*0.4, 4, 10); }
+    else if (working && job === "food"){ cx.fillStyle = "#8a6a3c"; cx.fillRect(w.x+15, py2+6+crouch*0.5, 4, 13); cx.fillStyle = "#7d7466"; cx.fillRect(w.x+12, py2+17+crouch*0.5, 10, 4); }
+    else if (working && job === "jade"){ cx.fillStyle = "#4cc79a"; cx.fillRect(w.x+12, py2+12, 6, 6); cx.globalAlpha = 0.45 + 0.3*Math.sin(ANIMT/200+w.ph); cx.fillStyle = "#9ff0d2"; cx.fillRect(w.x+10, py2+10, 10, 10); cx.globalAlpha = 1; }
+    /* 添柴：抱住一截木行去火邊 */
+    if (w.mode === "carry"){ cx.fillStyle = "#8a5a2e"; cx.fillRect(w.x+2, py2+9, 13, 6); cx.fillStyle = "#c98d4b"; cx.fillRect(w.x+13, py2+9, 2, 6); }
     /* 頭頂工種點：一眼知佢做緊邊行 */
-    cx.fillStyle = JOB_COL[job] || "#888"; cx.fillRect(w.x+3, py2-12, 4, 4);
+    cx.fillStyle = JOB_COL[job] || "#888"; cx.fillRect(w.x+5, py2-17, 5, 5);
     /* 外觀「守火人」：換上先畫頭頂金頭帶；身色同工種點一律唔郁 */
-    if (S.equippedSkin === SKIN_ID){ cx.fillStyle = "#e8b33c"; cx.fillRect(w.x, py2-8, 10, 2); }
+    if (S.equippedSkin === SKIN_ID){ cx.fillStyle = "#e8b33c"; cx.fillRect(w.x+2, py2-11, 11, 3); }
   });
   /* 工種粒子渲染：四款畫法完全唔同 */
   JPART = JPART.filter(function(p){ return p.life > 0; });
@@ -825,7 +965,7 @@ function drawScene(t){
     cx.globalAlpha = 1;
   });
   /* 火花 */
-  if (Math.random() < 0.35 && sparks.length < 40)
+  if (Math.random() < (flareT > 0 ? 0.7 : hungryNow ? 0.175 : 0.35) && sparks.length < 40)
     sparks.push({ x:fx+(Math.random()*24-12), y:fy-8, vy:-(0.6+Math.random()), life:1 });
   sparks = sparks.filter(function(s){ return s.life > 0; });
   sparks.forEach(function(s){
@@ -844,7 +984,7 @@ function drawScene(t){
   /* 產出跳字：每 2.4 秒將實際產率跳上火塘上空（數字 = 同一個 computeRates()） */
   if (t - _fltLast > 2400){
     _fltLast = t;
-    var rr = computeRates(), best = null, bv = 0;
+    var rr = RATES, best = null, bv = 0;
     ["wood","food","stone","jade"].forEach(function(r){ if (rr[r] > bv){ bv = rr[r]; best = r; } });
     if (best && bv > 0.05 && FLT.length < 3)
       FLT.push({ txt: "+" + (bv*2.4).toFixed(1) + " " + RES_IC[best], x: fx - 34 + Math.random()*50, y: fy - fh - 16, life: 1 });
@@ -886,6 +1026,7 @@ function syncFtueHint(){
 function renderJobs(){
   var rates = computeRates();
   var ftueOn = ftueActive();
+  var dk = currentDilemma();
   var html = "";
   JOBS.forEach(function(j){
     var locked = j.needBld && S.bld[j.needBld] < 1;
@@ -893,7 +1034,9 @@ function renderJobs(){
     var d = T("job_idle_d");
     if (locked) d = "🔒 " + T("needJade");
     else if (j.res) d = T("perSec") + " <span class='mono'>" + per.toFixed(2) + " " + RES_IC[j.res] + "/s</span>" + (rates.hungry ? " · <span style='color:var(--danger);font-weight:700'>×0.5</span>" : "");
-    html += "<div class='job" + (locked?" locked":"") + "'>" +
+    var hl = (j.id === "food" && dk && (dk.kind === "hungry" || dk.kind === "foodlow")) ? " dilemma-hl" : "";
+    var gh = (j.id === "food" && !S.guideDone && S.guideStep === 3) ? " guide-hl" : "";
+    html += "<div class='job" + (locked?" locked":"") + hl + gh + "'>" +
       "<div class='face' style='background:" + j.bg + "'>" + j.ic + "</div>" +
       "<div class='grow'><div class='nm'>" + T("job_"+j.id) + "<span class='sig " + j.id + "'>" + T("sig_"+j.id) + "</span></div><div class='ds'>" + d + "</div></div>" +
       "<div class='stepper'>" +
@@ -1001,7 +1144,7 @@ function render(){
   });
   $("popPill").textContent = popTotal() + " / " + popCap();
   $("genPill").textContent = S.gen;
-  $("flameLv").textContent = "Lv." + (1 + S.age*2 + Math.floor(S.gen/2));
+  $("flameLv").textContent = "Lv." + flameLv();
   $("genFill").style.width = Math.min(100, S.genTime / GEN_SECONDS * 100) + "%";
   $("genTimer").textContent = Math.ceil(GEN_SECONDS - S.genTime) + "s";
   var sp = $("statePill");
@@ -1009,15 +1152,82 @@ function render(){
   $("kindPill").textContent = S.kindling;
   updateStarterUI();
   syncFtueHint();
+  syncGoalBar(rates);
+  syncDilemma();
+  syncGuide();
   renderLists();
 }
+/* ---------- 目標條／困境條／引導條（全部由真狀態計，同值唔重寫） ---------- */
+function setTxt(id, s){ var el = $(id); if (el && el._v !== s){ el._v = s; el.textContent = s; } }
+function syncGoalBar(rates){
+  var lv = flameLv(), tier = flameTier(lv);
+  var fw = rates.hungry ? T("fireWeak") : tier >= 3 ? T("fireStrong") : tier === 2 ? T("fireSteady") : T("fireYoung");
+  setTxt("goalFire", "🔥 " + T("goalFire") + " Lv." + lv + " · " + fw);
+  setTxt("goalGen", "⏳ " + T("goalNext") + " " + Math.ceil(GEN_SECONDS - S.genTime) + "s");
+  var nx = AGES[S.age + 1], ga;
+  if (!nx) ga = "🎯 " + T("goalAgeFinal");
+  else if (ageMet(nx)) ga = "🎯 " + T("goalAge") + " " + T("age" + nx.id) + " · " + T("goalAgeDone");
+  else {
+    var r = nx.req, miss = "";
+    if (r.gen && S.gen < r.gen) miss = T("gen") + " " + S.gen + "/" + r.gen;
+    else if (r.pop && popTotal() < r.pop) miss = T("reqPop") + " " + popTotal() + "/" + r.pop;
+    else ["hut","store","quarry","jadework"].forEach(function(bid){ if (!miss && r[bid] && S.bld[bid] < r[bid]) miss = T("b_" + bid) + " " + S.bld[bid] + "/" + r[bid]; });
+    ga = "🎯 " + T("goalAge") + " " + T("age" + nx.id) + " · " + miss;
+  }
+  setTxt("goalAge", ga);
+}
+/* 困境判定：優先序 飢餓 > 糧將盡 > 人口滿，同一時間只出一款 */
+function currentDilemma(){
+  var rates = computeRates();
+  if (rates.hungry) return { kind:"hungry" };
+  if (rates.food < -0.01 && S.res.food > 0){
+    var secs = S.res.food / Math.abs(rates.food);
+    if (secs < 120) return { kind:"foodlow", secs: Math.ceil(secs) };
+  }
+  if (popTotal() >= popCap()) return { kind:"popfull" };
+  return null;
+}
+var _dilCache = "";
+function syncDilemma(){
+  var bar = $("dilemmaBar"); if (!bar) return;
+  var d = currentDilemma();
+  var key = (d ? d.kind + "|" + (d.kind === "foodlow" ? d.secs : "") : "none") + "|" + lang;
+  if (key === _dilCache) return; _dilCache = key;
+  if (!d){ bar.hidden = true; return; }
+  bar.hidden = false;
+  setTxt("dilTxt", d.kind === "hungry" ? T("dilHungry") : d.kind === "foodlow" ? T("dilFoodLow").replace("{s}", d.secs) : T("dilPopFull"));
+  var btn = $("dilBtn");
+  btn.textContent = d.kind === "popfull" ? T("dilGoBuild") : T("dilGoFood");
+  btn.setAttribute("data-dil", d.kind);
+}
+/* 引導（同 ftueHint 分家）：步 1 由 ftueHint 負責；步 2–4 喺呢度 */
+var _guideCache = "";
+function syncGuide(){
+  if (!S.guideDone){
+    if (S.guideStep === 1 && S.ftueDone){ S.guideStep = 2; save(); }
+    else if (S.guideStep === 3 && S.jobs.food >= 1 && computeRates().food >= 0){ S.guideStep = 4; save(); }
+  }
+  var bar = $("guideBar"); if (!bar) return;
+  var key = (S.guideDone ? "done" : S.guideStep) + "|" + lang;
+  if (key === _guideCache) return; _guideCache = key;
+  var show = !S.guideDone && S.guideStep >= 2;
+  bar.hidden = !show;
+  if (!show) return;
+  setTxt("guideTxt", T("guide" + S.guideStep));
+  bar.querySelectorAll(".gdot").forEach(function(dt2, i){
+    dt2.className = "gdot" + (i < S.guideStep - 1 ? " on" : i === S.guideStep - 1 ? " cur" : "");
+  });
+}
+
 /* 列表只喺狀態簽名變嗰陣先重畫——掣唔會喺手指底下被換走 */
 var _listSig = "";
 function renderLists(){
   var sig = JSON.stringify([S.jobs, S.bld, S.gen, S.age, S.legacies, lang, S.ftueDone ? 1 : 0,
     BUILDINGS.map(function(b){ return canAfford(bldCost(b)) ? 1 : 0; }).join(""),
     popTotal() >= popCap() ? 1 : 0, S.res.food >= recruitCost() ? 1 : 0,
-    computeRates().hungry ? 1 : 0]);
+    computeRates().hungry ? 1 : 0,
+    (function(){ var d = currentDilemma(); return d ? d.kind : ""; })(),
+    S.guideStep || 1, S.guideDone ? 1 : 0]);
   if (sig === _listSig) return;
   _listSig = sig;
   renderJobs(); renderBlds(); renderAges();
@@ -1138,7 +1348,7 @@ $("cerDone").addEventListener("click", function(){
 function genCeremonyItems(){
   var items = [
     { ic:"🕯", label:T("cer_gen"), d:T("cer_gen_d"), value:S.gen, suffix:"", sort:1 },
-    { ic:"🔥", label:T("cer_flame"), d:T("cer_flame_d"), value:1 + S.age*2 + Math.floor(S.gen/2), suffix:"", sort:2 }
+    { ic:"🔥", label:T("cer_flame"), d:T("cer_flame_d"), value:flameLv(), suffix:"", sort:2 }
   ];
   S.legacies.forEach(function(id){
     var L = LEGACIES.filter(function(x){return x.id===id;})[0]; if(!L) return;
@@ -1158,6 +1368,13 @@ function ageCeremonyItems(){
 }
 
 /* ---------- 世代／紀年 ---------- */
+/* 世代儀式：開 veil 先出傳火儀式段，1100ms 後（或㩒儀式）先揭曉抉擇；連續抉擇唔重播 */
+var ritualSeen = false, ritualTimer = null;
+function revealPicks(){
+  if (ritualTimer){ clearTimeout(ritualTimer); ritualTimer = null; }
+  var r = $("pickRitual"); if (r) r.hidden = true;
+  var b = $("pickBody"); if (b) b.style.visibility = "";
+}
 function openPicks(){
   if (S.pendingPicks <= 0) return;
   var pool = LEGACIES.slice();
@@ -1172,9 +1389,18 @@ function openPicks(){
       "<div class='d'>" + T("leg_"+L.id+"_d") + " <span class='mono'>" + pct + "</span></div></button>";
   }).join("");
   $("genVeil").classList.add("on");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!ritualSeen && !reduced && !$("cerVeil").classList.contains("on") && !$("offVeil").classList.contains("on")){
+    ritualSeen = true;
+    $("pickRitual").hidden = false;
+    $("pickBody").style.visibility = "hidden";
+    ritualTimer = setTimeout(revealPicks, 1100);
+  } else revealPicks();
 }
 function generationTurn(){
   S.gen += 1; S.genTime = 0; S.pendingPicks += 1;
+  gatherUntil = Date.now() + 1600;   /* 交替嗰下：全村聚去火邊（純視覺） */
+  if (!S.guideDone && S.guideStep === 4){ S.guideDone = true; toast(T("guideDoneToast")); save(); }
   popText(T("gen") + " " + S.gen);
   flashGo(); spawnBurst(cv.width/2, cv.height-80, 22, ["#ffd98a","#f59e42","#fff3d6"]);
   checkAges();
@@ -1205,6 +1431,12 @@ function tick(){
   });
   S.genTime += dt;
   if (S.genTime >= GEN_SECONDS) generationTurn();
+  /* 引導步 2：有伐木村民真係開緊工，累計 1.5 秒即完成 */
+  if (!S.guideDone && S.guideStep === 2){
+    var anyWoodWork = false;
+    for (var wi2 = 0; wi2 < WALK.length; wi2++){ if (WALK[wi2].job === "wood" && WALK[wi2].mode === "work"){ anyWoodWork = true; break; } }
+    if (anyWoodWork){ guideWorkT += dt; if (guideWorkT >= 1.5){ S.guideStep = 3; save(); } }
+  }
   render();
 }
 setInterval(tick, 250);
@@ -1217,11 +1449,22 @@ document.addEventListener("click", function(e){
   var jb = e.target.closest("[data-job]");
   if (jb && !jb.disabled){
     var jid = jb.getAttribute("data-job"), d = parseInt(jb.getAttribute("data-d"), 10);
-    if (d > 0 && jid !== "idle" && S.jobs.idle > 0){ S.jobs.idle--; S.jobs[jid]++; S.ftueDone = true; beep(520, 0.06, "square", 0.03); }
+    var changed = false;
+    if (d > 0 && jid !== "idle" && S.jobs.idle > 0){ S.jobs.idle--; S.jobs[jid]++; S.ftueDone = true; changed = true; beep(520, 0.06, "square", 0.03); }
     else if (d > 0 && jid === "idle"){ /* idle 冇得加 */ }
     else if (d < 0 && S.jobs[jid] > 0){
       if (jid === "idle"){ /* 將閒坐減去 = 要有人手先得，唔做 */ }
-      else { S.jobs[jid]--; S.jobs.idle++; beep(380, 0.06, "square", 0.03); }
+      else { S.jobs[jid]--; S.jobs.idle++; changed = true; beep(380, 0.06, "square", 0.03); }
+    }
+    if (changed){
+      /* 選擇即見效：記低派工、被改派嗰個即刻行去新工位＋腳下脈衝圈、對應率 pill 閃一閃 */
+      LASTASSIGN = { job: jid, at: Date.now() };
+      var cand = null;
+      for (var ci = 0; ci < WALK.length; ci++){ if (WALK[ci].job === (d > 0 ? "idle" : jid)){ cand = WALK[ci]; break; } }
+      if (!cand && WALK.length) cand = WALK[WALK.length - 1];
+      if (cand){ cand.mode = "walk"; cand.tx = null; cand.pulseUntil = Date.now() + 1200; }
+      var rtId = { wood:"rtWood", food:"rtFood", stone:"rtStone", jade:"rtJade" }[jid];
+      if (rtId){ var rel = $(rtId); rel.classList.remove("rateflash"); void rel.offsetWidth; rel.classList.add("rateflash"); setTimeout(function(){ rel.classList.remove("rateflash"); }, 650); }
     }
     save(); render(); return;
   }
@@ -1243,6 +1486,7 @@ document.addEventListener("click", function(e){
   if (pk){
     S.legacies.push(pk.getAttribute("data-leg"));
     S.pendingPicks = Math.max(0, S.pendingPicks - 1);
+    if (S.pendingPicks <= 0) ritualSeen = false;
     $("genVeil").classList.remove("on");
     beep(740, 0.2, "sine", 0.07);
     save(); render();
@@ -1262,6 +1506,23 @@ $("recruitBtn").addEventListener("click", function(){
 document.querySelectorAll(".langseg button").forEach(function(b){
   b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); beep(600, 0.05, "sine", 0.03); });
 });
+$("dilBtn").addEventListener("click", function(){
+  var kind = this.getAttribute("data-dil");
+  if (kind === "popfull"){
+    var tb = document.querySelector('#tabbar button[data-tab="build"]'); if (tb) tb.click();
+    setTimeout(function(){
+      var hb = document.querySelector("[data-bld='hut']");
+      var card = hb ? hb.closest(".bcard") : null;
+      if (card){ card.classList.add("dilemma-hl"); setTimeout(function(){ card.classList.remove("dilemma-hl"); }, 3000); }
+    }, 60);
+  } else {
+    var tj = document.querySelector('#tabbar button[data-tab="jobs"]'); if (tj) tj.click();
+  }
+  beep(520, 0.06, "sine", 0.04);
+});
+$("guideSkip").addEventListener("click", function(){ S.guideDone = true; save(); render(); beep(500, 0.05, "sine", 0.03); });
+$("ftueSkip").addEventListener("click", function(){ S.ftueDone = true; S.guideDone = true; save(); render(); beep(500, 0.05, "sine", 0.03); });
+$("pickRitual").addEventListener("click", revealPicks);
 $("offOk").addEventListener("click", function(){
   $("offVeil").classList.remove("on");
   if (S.pendingPicks > 0) openPicks();
@@ -1317,18 +1578,33 @@ function spawnBurst(x, y, n, cols){
   }
 }
 
+/* ---------- 探針 hook：全部由真 state／WALK 計出 ---------- */
+window.__fhScene = function(){
+  var rates = computeRates(), lv = flameLv();
+  var stations = { wood:0, food:0, stone:0, jade:0, idle:0 };
+  var walkers = WALK.map(function(w){
+    var j = w.job || "idle";
+    if (stations[j] !== undefined) stations[j]++;
+    return { job: j, mode: w.mode };
+  });
+  return { flameLv: lv, tier: flameTier(lv), hungry: !!rates.hungry,
+    speedFactor: rates.hungry ? 0.6 : 1, flare: flareT > 0, fuelRuns: FUELRUNS,
+    gather: Date.now() < gatherUntil, lastAssign: LASTASSIGN, walkers: walkers, stations: stations };
+};
+
 /* ---------- 啟動：離線收益（時間戳實算，逐項印明） ---------- */
 (function init(){
   var loaded = load();
   if (loaded){
     S = loaded;
-    /* 老 save 冇 ftueDone 欄位（default false）：有任何進度即視為已引導，唔好誤出 FTUE */
-    if (!S.ftueDone){
-      var hasProgress = (S.jobs.wood + S.jobs.food + S.jobs.stone + S.jobs.jade) > 0 ||
-        S.totalBuilt > 0 || S.gen > 1 || S.age > 0 || S.legacies.length > 0 || S.pendingPicks > 0 ||
-        S.kindling > 0 || !!S.starterPackOwned ||
-        ["hut","lumber","farm","quarry","store","jadework"].some(function(bid){ return S.bld[bid] > 0; });
-      if (hasProgress) S.ftueDone = true;
+    /* 老 save 推斷：有任何進度即視為已引導（ftueDone＋guideDone），唔好誤出 FTUE／引導 */
+    var hasProgress = (S.jobs.wood + S.jobs.food + S.jobs.stone + S.jobs.jade) > 0 ||
+      S.totalBuilt > 0 || S.gen > 1 || S.age > 0 || S.legacies.length > 0 || S.pendingPicks > 0 ||
+      S.kindling > 0 || !!S.starterPackOwned ||
+      ["hut","lumber","farm","quarry","store","jadework"].some(function(bid){ return S.bld[bid] > 0; });
+    if (hasProgress){
+      if (!S.ftueDone) S.ftueDone = true;
+      if (!SAVE_HAD_GUIDE) S.guideDone = true;
     }
     var awayS = Math.max(0, (Date.now() - (S.lastSeen || Date.now())) / 1000);
     if (awayS >= 60){
