@@ -287,6 +287,27 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 .setSheet .dawn-redeem input{background:var(--panel);color:var(--ink)}
 .sceneTag[hidden]{display:none}
 @media (max-height:740px){ canvas#cv{height:100%} }
+/* ===== GAME FOCUS LOCK（Hector GOLD 2026-11-21）：畫面上只有 HUD + 鎖；自動事件唔准疊上畫面 ===== */
+.wrap{position:relative}
+.hudrow .dawn-lock-toggle{border-radius:50%;background:rgba(10,14,12,.6);border-color:rgba(255,233,201,.35);color:#ffe9c9;--dfl-on:var(--flame);--dfl-on-ink:var(--bg)}
+/* 狀態條：畫面以下固定高度一行——目標／困境／引導輪流用同一格，出入都唔會推郁畫面 */
+#statusStrip{flex:none;height:46px;display:flex;align-items:center;min-width:0;overflow:hidden}
+#statusStrip>*{flex:1 1 auto;min-width:0;margin-top:0}
+#statusStrip #goalBar{flex-wrap:nowrap;gap:4px}
+#statusStrip .gpill{font-size:11.5px;padding:3px 8px}
+#statusStrip #dilemmaBar,#statusStrip #guideBar{height:44px;padding:3px 6px 3px 10px;font-size:12px;line-height:1.35;box-shadow:none}
+#statusStrip #dilTxt,#statusStrip #guideTxt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#statusStrip #dilBtn{min-height:36px;padding:3px 12px}
+#statusStrip #guideSkip{min-height:34px}
+#statusStrip .stripHide{display:none!important}
+/* 分頁：喺狀態條上面拉起一塊抽屜（玩家自己撳先出），畫面尺寸、村民位置一律唔郁 */
+.view#sheet{position:absolute;left:8px;right:8px;bottom:var(--sheetBottom,112px);z-index:20;max-height:calc(100dvh - var(--sheetBottom,112px) - 72px);box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+/* 傳承收件匣：世代／紀年結果入呢度，等玩家得閒先開 */
+.tabbar button[data-tab]{position:relative}
+.inboxBadge{position:absolute;top:3px;right:6px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--flame);color:var(--bg);border:2px solid var(--ink);font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:700;line-height:16px;font-style:normal}
+.inboxBadge[hidden]{display:none}
+#inboxBtn{margin:4px 0 10px}
+#inboxBtn[hidden]{display:none}
 </style>
 <meta name="description" content="玉降系列聚落傳承遊戲 — 派工、起村、一代傳一代，守住唔熄嘅火。免費即玩｜繁中・English・日本語・한국어" />
 <meta property="og:title" content="JadeFall 系列 — 薪火 Fire and Hope" />
@@ -302,6 +323,9 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 <meta name="twitter:title" content="JadeFall 系列 — 薪火 Fire and Hope" />
 <meta name="twitter:description" content="玉降系列聚落傳承遊戲 — 派工、起村、一代傳一代，守住唔熄嘅火。免費即玩｜繁中・English・日本語・한국어" />
 <meta name="twitter:image" content="https://fireandhope.dawnstudio.app/og.png" />
+<!-- GAME FOCUS LOCK: one shared Dawn component (DawnFocusLock v1); vendored byte-identical fallback -->
+<script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
+<script>if(!window.DawnFocusLock) document.write('<script src="vendor/dawn-focus-lock.js"><\/script>');</script>
 </head>
 <body>
 <div class="wrap">
@@ -324,23 +348,6 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
         </div>
         <button type="button" id="gearBtn" data-t-aria="setT">⚙</button>
       </div>
-      <!-- 目標條：火勢／下一代／下一紀年，併入 HUD 一行 -->
-      <div id="goalBar">
-        <span class="gpill" id="goalFire"></span>
-        <span class="gpill" id="goalGen"></span>
-        <span class="gpill" id="goalAge"></span>
-      </div>
-      <!-- 困境條：真狀態觸發，即時指向解法（短暫） -->
-      <div id="dilemmaBar" hidden>
-        <span id="dilTxt"></span>
-        <button type="button" id="dilBtn"></button>
-      </div>
-      <!-- 引導條：FTUE 之後嘅延續引導（步驟 2–4，短暫） -->
-      <div id="guideBar" hidden>
-        <span class="gDots" aria-hidden="true"><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i></span>
-        <span id="guideTxt"></span>
-        <button type="button" id="guideSkip" data-t="guideSkip">跳過引導</button>
-      </div>
     </div>
     <!-- 紀年／食糧狀態已併入火勢 goal pill；元素保留俾 render 寫入，唔顯示 -->
     <div class="sceneTag" hidden>
@@ -349,13 +356,33 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
     </div>
     <div class="genbar"><i id="genFill"></i></div>
   </div>
+  <!-- 狀態條（畫面外）：目標／困境／引導，固定高度 -->
+  <div id="statusStrip">
+    <!-- 目標條：火勢／下一代／下一紀年，併入 HUD 一行 -->
+    <div id="goalBar">
+      <span class="gpill" id="goalFire"></span>
+      <span class="gpill" id="goalGen"></span>
+      <span class="gpill" id="goalAge"></span>
+    </div>
+    <!-- 困境條：真狀態觸發，即時指向解法（短暫） -->
+    <div id="dilemmaBar" hidden>
+      <span id="dilTxt"></span>
+      <button type="button" id="dilBtn"></button>
+    </div>
+    <!-- 引導條：FTUE 之後嘅延續引導（步驟 2–4，短暫） -->
+    <div id="guideBar" hidden>
+      <span class="gDots" aria-hidden="true"><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i></span>
+      <span id="guideTxt"></span>
+      <button type="button" id="guideSkip" data-t="guideSkip">跳過引導</button>
+    </div>
+  </div>
 
   <!-- 底部一行：主掣（迎新人）+ 分工／建築／紀年；撳 tab 先展開分頁，再撳一下收返 -->
   <nav class="tabbar" id="tabbar">
     <button class="recruit" id="recruitBtn" type="button"></button>
     <button type="button" data-tab="jobs"><i>🏕</i><span data-t="tabJobs">分工</span></button>
     <button type="button" data-tab="build"><i>🏗</i><span data-t="tabBuild">建築</span></button>
-    <button type="button" data-tab="ages"><i>🕯</i><span data-t="tabAges">紀年</span></button>
+    <button type="button" data-tab="ages"><i>🕯</i><span data-t="tabAges">紀年</span><b class="inboxBadge" id="inboxBadge" hidden></b></button>
   </nav>
 
   <!-- 分工 -->
@@ -372,6 +399,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 
   <!-- 紀年 -->
   <h2 class="sec"><span data-t="ageT">紀年傳承</span> <small data-t="ageS">文明只向前，冇重置、冇 prestige</small></h2>
+  <button class="bigbtn" id="inboxBtn" type="button" hidden></button>
   <div id="ageList"></div>
   <div class="legacy" id="legacyList"></div>
 
@@ -513,6 +541,7 @@ var LEGACIES = [
 
 var I18N = {
   zh: {
+    lockOn:"解鎖畫面", lockOff:"鎖定畫面", inboxBtn:"🎁 收傳承",
     flame:"薪火", gen:"世代", genNext:"下一代傳承", genNote:"世代交替唔會重置聚落——建築、資源全部保留，傳承加成永久累積。",
     jobsT:"村民分工", jobsS:"撳 ＋／－ 即刻轉工，產率即刻跟住變",
     ftueHint:"第一步：先派一位村民去伐木 — 撳高亮嗰個 ＋ 掣",
@@ -562,6 +591,7 @@ var I18N = {
     guideDoneToast:"引導完成 — 聚落交俾你喇 🔥"
   },
   en: {
+    lockOn:"Unlock screen", lockOff:"Lock screen", inboxBtn:"🎁 Claim legacy",
     flame:"Flame", gen:"Gen", genNext:"Next generation in", genNote:"Generations never reset the settlement — buildings and stores stay; legacy bonuses stack forever.",
     jobsT:"Assign Villagers", jobsS:"Tap ＋／－ to reassign — rates update instantly",
     ftueHint:"First step: send a villager to cut wood — tap the highlighted ＋",
@@ -611,6 +641,7 @@ var I18N = {
     guideDoneToast:"Guide complete — the settlement is yours 🔥"
   },
   ja: {
+    lockOn:"画面ロック解除", lockOff:"画面をロック", inboxBtn:"🎁 伝承を受け取る",
     flame:"薪火", gen:"世代", genNext:"次の世代まで", genNote:"世代交代で集落はリセットされません——建物も資源も残り、伝承ボーナスは永久に積み上がります。",
     jobsT:"村人の配置", jobsS:"＋／－で即転職、生産率も即変わります",
     ftueHint:"最初の一歩：村人を一人、伐木に回そう — 光っている ＋ を押して",
@@ -660,6 +691,7 @@ var I18N = {
     guideDoneToast:"ガイド完了 — 集落はあなたのもの 🔥"
   },
   ko: {
+    lockOn:"화면 잠금 해제", lockOff:"화면 잠금", inboxBtn:"🎁 전승 받기",
     flame:"불씨", gen:"세대", genNext:"다음 세대까지", genNote:"세대가 바뀌어도 정착지는 초기화되지 않습니다——건물과 자원은 그대로 남고, 전승 보너스는 영구히 쌓입니다.",
     jobsT:"주민 배치", jobsS:"＋／－를 누르면 즉시 전직하고 생산율도 즉시 바뀝니다",
     ftueHint:"첫 단계: 주민 한 명을 벌목에 보내세요 — 빛나는 ＋를 누르세요",
@@ -728,6 +760,7 @@ function setLang(l){
   });
   document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = T(el.getAttribute("data-t")); });
   document.querySelectorAll("[data-t-aria]").forEach(function(el){ el.setAttribute("aria-label", T(el.getAttribute("data-t-aria"))); });
+  if (LOCK) LOCK.relabel();
   render();
 }
 
@@ -1221,7 +1254,34 @@ function render(){
   syncGoalBar(rates);
   syncDilemma();
   syncGuide();
+  syncStrip();
+  syncInbox();
   renderLists();
+}
+/* 狀態條：同一格只出一樣——困境 > 引導 > 目標 */
+function syncStrip(){
+  var dil = !$("dilemmaBar").hidden, gd = !$("guideBar").hidden;
+  $("guideBar").classList.toggle("stripHide", dil);
+  $("goalBar").classList.toggle("stripHide", dil || gd);
+}
+/* 傳承收件匣：未睇嘅儀式 + 未揀嘅傳承；只喺 tab 角標同紀年頁出現，唔會疊上畫面 */
+function inboxCount(){ return CERQ.length + Math.max(0, S.pendingPicks); }
+function syncInbox(){
+  var n = inboxCount(), b = $("inboxBadge"), btn = $("inboxBtn");
+  b.hidden = n <= 0; setTxt("inboxBadge", String(n));
+  btn.hidden = n <= 0; setTxt("inboxBtn", T("inboxBtn") + " ×" + n);
+}
+function anyVeilOn(){ return !!document.querySelector(".veil.on"); }
+/* 玩家撳「收傳承」先開：離開回合（解鎖）→ 儀式逐個 → 抉擇 → 返到聚落（回合開始，自動鎖） */
+function openInbox(){
+  if (cerActive || $("genVeil").classList.contains("on") || inboxCount() <= 0) return;
+  closeTab();
+  if (LOCK) LOCK.roundEnd();
+  nextCeremony();
+}
+function backToPlay(){
+  syncInbox();
+  if (!anyVeilOn() && LOCK) LOCK.roundStart();
 }
 /* ---------- 目標條／困境條／引導條（全部由真狀態計，同值唔重寫） ---------- */
 function setTxt(id, s){ var el = $(id); if (el && el._v !== s){ el._v = s; el.textContent = s; } }
@@ -1369,9 +1429,15 @@ function countUp(el, from, to, suffix, dur){
     if (k < 1 && cerActive) requestAnimationFrame(step);
   })();
 }
-function queueCeremony(c){ CERQ.push(c); if (!cerActive) nextCeremony(); }
+function queueCeremony(c){ CERQ.push(c); if (typeof S !== "undefined" && S) syncInbox(); } /* 唔自動開：入收件匣 */
 function nextCeremony(){
-  var c = CERQ.shift(); if (!c){ cerActive = false; return; }
+  var c = CERQ.shift();
+  if (!c){
+    cerActive = false;
+    if (S.pendingPicks > 0){ if (!$("genVeil").classList.contains("on")) openPicks(); }
+    else backToPlay();
+    return;
+  }
   cerActive = true; cerDoneCb = c.onDone || null;
   $("cerTitle").textContent = c.title; $("cerSub").textContent = c.sub || "";
   var list = $("cerList"); list.innerHTML = "";
@@ -1465,22 +1531,19 @@ function openPicks(){
 }
 function generationTurn(){
   S.gen += 1; S.genTime = 0; S.pendingPicks += 1;
-  gatherUntil = Date.now() + 1600;   /* 交替嗰下：全村聚去火邊（純視覺） */
-  if (!S.guideDone && S.guideStep === 4){ S.guideDone = true; toast(T("guideDoneToast")); save(); }
-  popText(T("gen") + " " + S.gen);
-  flashGo(); spawnBurst(cv.width/2, cv.height-80, 22, ["#ffd98a","#f59e42","#fff3d6"]);
+  gatherUntil = Date.now() + 1600;   /* 交替嗰下：全村聚去火邊（純視覺，喺世界入面） */
+  /* FOCUS LOCK：回合中唔准有嘢疊上畫面——冇閃光、冇飄字、冇 toast、冇 veil；結果入傳承收件匣 */
+  if (!S.guideDone && S.guideStep === 4){ S.guideDone = true; save(); }
   checkAges();
-  queueCeremony({ title:"🕯 " + T("cerGenT"), sub:T("cerGenD"), items:genCeremonyItems(),
-    onDone:function(){ if (S.pendingPicks > 0 && !$("offVeil").classList.contains("on")) openPicks(); } });
+  queueCeremony({ title:"🕯 " + T("cerGenT"), sub:T("cerGenD"), items:genCeremonyItems() });
+  beep(660, 0.12, "sine", 0.04);
+  if (LOCK && !anyVeilOn()) LOCK.roundStart();   /* 新一代 = 新回合：自動鎖返 */
 }
 function checkAges(){
   var next = AGES[S.age + 1];
   if (next && ageMet(next)){
     S.age += 1;
     queueCeremony({ title:"🏯 " + T("cerAgeT") + "：" + T("age"+S.age), sub:T("cerAgeD"), items:ageCeremonyItems() });
-    toast("🏯 " + T("toastAge") + " " + T("age"+S.age));
-    popText(T("age"+S.age) + "！");
-    flashGo(); spawnBurst(cv.width/2, cv.height-80, 40, ["#ffd98a","#f59e42","#4cc79a","#e0aa4e","#fff3d6"]);
     beep(523, 0.15, "triangle", 0.08); setTimeout(function(){ beep(784, 0.25, "triangle", 0.08); }, 120);
     checkAges();
   }
@@ -1557,6 +1620,7 @@ document.addEventListener("click", function(e){
     beep(740, 0.2, "sine", 0.07);
     save(); render();
     if (S.pendingPicks > 0) setTimeout(openPicks, 350);
+    else backToPlay();
     return;
   }
 });
@@ -1591,7 +1655,7 @@ $("ftueSkip").addEventListener("click", function(){ S.ftueDone = true; S.guideDo
 $("pickRitual").addEventListener("click", revealPicks);
 $("offOk").addEventListener("click", function(){
   $("offVeil").classList.remove("on");
-  if (S.pendingPicks > 0) openPicks();
+  syncInbox();   /* 離線世代嘅抉擇入收件匣，唔即彈 */
 });
 /* 冇重置機制：文明只向前——存檔清除唔係遊戲功能，唔放上遊戲畫面。 */
 
@@ -1600,9 +1664,9 @@ $("titleEnter").addEventListener("click", function(){
   $("titleVeil").classList.remove("on");
   beep(660, 0.15, "sine", 0.06); setTimeout(function(){ beep(880, 0.2, "sine", 0.06); }, 120);
   flashGo(); spawnBurst(cv.width/2, cv.height-80, 26, ["#ffd98a","#f59e42","#fff3d6"]);
-  if (S.pendingPicks > 0 && $("offVeil").classList.contains("on")){ /* 離線抉擇由 offOk 接手 */ }
-  else if (S.pendingPicks > 0) openPicks();
+  if (LOCK) LOCK.roundStart();   /* 入村 = 回合開始：自動鎖 */
 });
+$("inboxBtn").addEventListener("click", function(){ openInbox(); beep(600, 0.05, "sine", 0.03); });
 
 /* ---------- 一畫面法：將各 section 搬入 tab 分頁 ---------- */
 (function assemblePages(){
@@ -1613,7 +1677,7 @@ $("titleEnter").addEventListener("click", function(){
   var secs = document.querySelectorAll("h2.sec");
   pj.appendChild(secs[0]); pj.appendChild($("ftueHint")); pj.appendChild($("jobList")); pj.appendChild($("eatNote"));
   pb.appendChild(secs[1]); pb.appendChild($("bldList"));
-  pa.appendChild(secs[2]); pa.appendChild($("genNoteP")); pa.appendChild($("ageList"));
+  pa.appendChild(secs[2]); pa.appendChild($("inboxBtn")); pa.appendChild($("genNoteP")); pa.appendChild($("ageList"));
   pa.appendChild($("legacyList")); pa.appendChild(document.querySelector(".foot"));
   view.id = "sheet"; view.hidden = true;
   view.appendChild(pj); view.appendChild(pb); view.appendChild(pa);
@@ -1629,8 +1693,12 @@ $("titleEnter").addEventListener("click", function(){
 
 /* ---------- 分頁：預設收埋，首屏 = 畫面 + HUD + 主掣；撳 tab 先喺畫面下面展開 ---------- */
 var CUR_TAB = null;
+function placeSheet(){
+  var w = document.querySelector(".wrap").getBoundingClientRect(), st = $("statusStrip").getBoundingClientRect();
+  if (w.height) $("sheet").style.setProperty("--sheetBottom", Math.round(w.bottom - st.top + 4) + "px");
+}
 function openTab(id){
-  CUR_TAB = id; $("sheet").hidden = false;
+  CUR_TAB = id; placeSheet(); $("sheet").hidden = false;
   document.querySelectorAll("#tabbar button[data-tab]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-tab") === id); });
   ["jobs","build","ages"].forEach(function(p){ $("page-" + p).classList.toggle("on", p === id); });
 }
@@ -1648,6 +1716,21 @@ function fitCanvas(){
 }
 fitCanvas();
 try{ new ResizeObserver(fitCanvas).observe($("sceneBox")); }catch(e){ window.addEventListener("resize", fitCanvas); }
+window.addEventListener("resize", placeSheet);
+
+/* ---------- GAME FOCUS LOCK（Hector GOLD 2026-11-21）----------
+   一個共用 Dawn 組件（DawnFocusLock v1）：HUD 右上角，44px 掣／22px 鎖頭圖示顯示而家狀態；
+   撳一下切換；入村／新一代 = 回合開始自動鎖；開傳承收件匣 = 回合完解鎖，返聚落再鎖。 */
+var LOCK = null;
+if (window.DawnFocusLock){
+  LOCK = DawnFocusLock.mount(document.querySelector(".hudrow"), {
+    inline: true, surface: $("sceneBox"),
+    label: function(locked){ return T(locked ? "lockOn" : "lockOff"); }
+  });
+  LOCK.el.id = "lockBtn";
+}
+window.FIREANDHOPE = { lock: function(){ return LOCK; }, inbox: inboxCount, generationTurn: function(){ generationTurn(); render(); },
+  openTab: openTab, closeTab: closeTab, openInbox: openInbox };
 
 /* ---------- HUD：撳住先見產率／上限（漸進披露），放手即收 ---------- */
 (function hudPeek(){
