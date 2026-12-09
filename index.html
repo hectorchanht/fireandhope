@@ -323,9 +323,8 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 <meta name="twitter:title" content="JadeFall 系列 — 薪火 Fire and Hope" />
 <meta name="twitter:description" content="玉降系列聚落傳承遊戲 — 派工、起村、一代傳一代，守住唔熄嘅火。免費即玩｜繁中・English・日本語・한국어" />
 <meta name="twitter:image" content="https://fireandhope.dawnstudio.app/og.png" />
-<!-- GAME FOCUS LOCK: one shared Dawn component (DawnFocusLock v1); vendored byte-identical fallback -->
+<!-- GAME FOCUS LOCK: the one shared Dawn component (DawnFocusLock v1), loaded by URL only (no vendored copy) -->
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
-<script>if(!window.DawnFocusLock) document.write('<script src="vendor/dawn-focus-lock.js"><\/script>');</script>
 </head>
 <body>
 <div class="wrap">
@@ -1728,6 +1727,15 @@ if (window.DawnFocusLock){
     label: function(locked){ return T(locked ? "lockOn" : "lockOff"); }
   });
   LOCK.el.id = "lockBtn";
+} else {
+  /* 唔准靜靜雞冇鎖：共用鎖載入失敗，就喺角落顯示紅色「!」，撳一下重新載入 */
+  var lockErr = document.createElement("button");
+  lockErr.type = "button"; lockErr.id = "lockBtn"; lockErr.textContent = "!"; lockErr.setAttribute("data-dfl-missing", "true");
+  lockErr.title = "Lock failed to load — tap to reload"; lockErr.setAttribute("aria-label", lockErr.title);
+  lockErr.style.cssText = "width:44px;height:44px;flex:none;border-radius:12px;border:1px solid #e06a5a;background:rgba(16,24,20,.88);color:#e06a5a;font-weight:700";
+  lockErr.onclick = function(){ location.reload(); };
+  document.querySelector(".hudrow").appendChild(lockErr);
+  console.error("Fire and Hope: shared Dawn Focus Lock did not load");
 }
 window.FIREANDHOPE = { lock: function(){ return LOCK; }, inbox: inboxCount, generationTurn: function(){ generationTurn(); render(); },
   openTab: openTab, closeTab: closeTab, openInbox: openInbox };
