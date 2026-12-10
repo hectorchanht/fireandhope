@@ -190,6 +190,21 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 .fp .flameDot{position:absolute;top:50%;left:0;font-size:26px;transform:translate(-50%,-58%);animation:flameTravel 2.4s ease-in-out infinite;filter:drop-shadow(0 0 10px #f59e42)}
 @keyframes flameTravel{0%{left:2%;transform:translate(-50%,-58%) scale(.85)}45%{left:50%;transform:translate(-50%,-78%) scale(1.2)}55%{left:50%;transform:translate(-50%,-78%) scale(1.2)}100%{left:98%;transform:translate(-50%,-58%) scale(.85)}}
 .fp.small{margin:4px auto 10px;width:min(240px,70vw)}.fp.small .fig{font-size:30px}.fp.small .flameDot{font-size:19px;animation-duration:1.6s}
+/* ===== 難度：標題畫面揀，回合外先改得 ===== */
+.diffpick{max-width:420px;margin:14px auto 0;text-align:left}
+.diffseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.diffseg button{min-height:48px;padding:6px 4px;border-radius:12px;border:2px solid rgba(224,170,78,.45);background:rgba(22,15,8,.6);color:#cbbd97;font-weight:900;font-size:14px;line-height:1.2}
+.diffseg button small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:2px}
+.diffseg button[aria-checked="true"]{background:#e0aa4e;border-color:#ffe9c9;color:#1c1208}
+.diffseg button[data-diff="winter"]{border-style:dashed}
+.diffseg button[data-diff="winter"][aria-checked="true"]{background:#b3372a;border-color:#ffb3a6;border-style:solid;color:#fff3ef}
+.diffseg button:focus-visible{outline:3px solid #ffe9c9;outline-offset:2px}
+.diffnote{margin:8px 2px 0;font-size:12.5px;line-height:1.55;color:#e6d9b8}
+.diffnote b{color:#ffe9c9}.diffnote .lossline{color:#ffb3a6;font-weight:700}
+#loseVeil .sheet{text-align:center}
+#loseVeil h3{color:var(--danger)}
+.loseBtns{display:flex;gap:8px;margin-top:12px}.loseBtns .bigbtn{flex:1}
+.loseBtns .bigbtn.alt{background:var(--panel);color:var(--ink)}
 #titleEnter{margin-top:16px;animation:enterPulse 1.6s ease-in-out infinite}
 /* ===== 新手禮包：標題畫面深色底適配卡 ===== */
 .pill.kind{background:var(--bronze-bg);color:var(--bronze);border-color:var(--bronze)}
@@ -388,7 +403,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
   <h2 class="sec"><span data-t="jobsT">村民分工</span> <small data-t="jobsS">撳 ＋／－ 即刻轉工，產率即刻跟住變</small></h2>
   <div id="ftueHint" class="ftue-hint" hidden><span class="ftue-dot" aria-hidden="true"></span><span data-t="ftueHint">第一步：先派一位村民去伐木 — 撳高亮嗰個 ＋ 掣</span><button type="button" id="ftueSkip" data-t="guideSkip">跳過引導</button></div>
   <div id="jobList"></div>
-  <p class="sub" id="eatNote" style="margin-top:6px"><span data-t="eatNote">每名村民每秒食</span> <span class="mono" style="font-weight:700">0.12 🌾</span> · <span data-t="eatNote2">食糧見底唔會餓死人，但全體產率減半——印喺畫面上，唔會靜靜雞扣。</span></p>
+  <p class="sub" id="eatNote" style="margin-top:6px"><span data-t="eatNote">每名村民每秒食</span> <span class="mono" style="font-weight:700"><span id="eatNum">0.12</span> 🌾</span> · <span id="eatRule">食糧見底唔會餓死人，但全體產率減半——印喺畫面上，唔會靜靜雞扣。</span></p>
 
   <!-- 建築 -->
   <h2 class="sec"><span data-t="bldT">建築</span> <small data-t="bldS">價錢印喺卡上，效果印喺卡上，買完即刻生效</small></h2>
@@ -435,6 +450,18 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
   </div>
 </div>
 
+<!-- 長冬：火熄（真輸，回合完先出） -->
+<div class="veil" id="loseVeil" role="alertdialog" aria-labelledby="loseT">
+  <div class="sheet">
+    <h3 id="loseT">🕯 <span data-t="loseT">火熄——長冬吞咗薪火</span></h3>
+    <p id="loseD"></p>
+    <div class="loseBtns">
+      <button class="bigbtn" id="loseRetry" type="button">🔥 <span data-t="loseRetry">再燃長冬</span></button>
+      <button class="bigbtn alt" id="loseCalm" type="button"><span data-t="loseCalm">返安居</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- 世代傳承抉擇 -->
 <div class="veil" id="genVeil">
   <div class="sheet">
@@ -467,6 +494,14 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
       <span class="pill">✦ <span data-t="walletKindling">薪火結餘</span> <span class="mono" id="invKindBal">0</span></span>
       <span class="pill" id="skinPill" hidden>🎽 <span data-t="itemSkin">外觀「守火人」</span> · <span data-t="skinZero">純外觀 · 零數值</span></span>
       <button type="button" id="btnEquipSkin" hidden>換上</button>
+    </div>
+    <div class="diffpick" id="diffPick">
+      <div class="diffseg" id="diffSeg" role="radiogroup" data-t-aria="diffAria" aria-label="難度">
+        <button type="button" role="radio" data-diff="calm" aria-checked="true"><span data-t="diff_calm">安居</span><small data-t="diff_calm_s">輕鬆</small></button>
+        <button type="button" role="radio" data-diff="lean" aria-checked="false"><span data-t="diff_lean">歉收</span><small data-t="diff_lean_s">緊張</small></button>
+        <button type="button" role="radio" data-diff="winter" aria-checked="false"><span data-t="diff_winter">長冬</span><small data-t="diff_winter_s">地獄</small></button>
+      </div>
+      <p class="diffnote" id="diffNote"></p>
     </div>
     <button class="bigbtn" id="titleEnter" type="button">🔥 <span data-t="titleEnter">接火入村</span></button>
   </div>
@@ -501,6 +536,22 @@ var GEN_SECONDS = 100;          // 一代長度（秒，開啟＋離線時間都
 var OFFLINE_EFF = 0.5;          // 離線效率（印明）
 var OFFLINE_CAP_S = 8 * 3600;   // 離線上限（印明）
 var EAT_PER = 0.12;             // 每人每秒食糧（印明）
+
+/* 難度（Dawn difficulty doctrine）：標題畫面揀；最高一級「長冬·地獄」改實數＋有真失敗（火熄）。
+   每個難度各自一條村（各自存檔），錢包（薪火／外觀／禮包）只得一份，三條村共用。 */
+var DIFFS = {
+  calm:   { genS:100, eat:0.12, food:1.00, starveS:0 },
+  lean:   { genS:80,  eat:0.15, food:0.90, starveS:0 },
+  winter: { genS:60,  eat:0.20, food:0.80, starveS:12 }
+};
+var DIFF_KEY = "yu-jiang-xin-huo-diff";
+var WALLET_KEY = "yu-jiang-xin-huo-wallet-v1";
+var WALLET_FIELDS = ["kindling","skinsOwned","equippedSkin","starterPackOwned"];
+var diffId = "calm", DIFF = DIFFS.calm;
+try{ var _d = localStorage.getItem(DIFF_KEY); if (DIFFS[_d]) diffId = _d; }catch(e){}
+function applyDiff(id){ diffId = DIFFS[id] ? id : "calm"; DIFF = DIFFS[diffId]; GEN_SECONDS = DIFF.genS; EAT_PER = DIFF.eat; }
+applyDiff(diffId);
+function slotKey(id){ return id === "calm" ? SAVE_KEY : SAVE_KEY + "-" + id; }
 
 var BASE = { wood: 0.8, food: 0.65, stone: 0.5, jade: 0.09 };
 var BASE_CAP = 1000;
@@ -540,6 +591,7 @@ var LEGACIES = [
 
 var I18N = {
   zh: {
+    diffAria:"難度", diff_calm:"安居", diff_calm_s:"輕鬆", diff_lean:"歉收", diff_lean_s:"緊張", diff_winter:"長冬", diff_winter_s:"地獄", diffGen:"一代", diffEat:"每人每秒食", diffFood:"耕作產率", diffSoft:"糧盡：全體產率減半，唔會死人。", diffLoss:"糧盡每 {s} 秒餓死一人；全村死光 = 火熄，呢條村就輸咗。", diffSlot:"每個難度各有一條村，互不影響。", eatRuleSoft:"食糧見底唔會餓死人，但全體產率減半——印喺畫面上，唔會靜靜雞扣。", eatRuleHard:"長冬：食糧見底每 {s} 秒餓死一人，全村死光即火熄。", dilStarve:"糧盡 — {s} 秒後有人餓死。即刻派人耕作！", loseT:"火熄——長冬吞咗薪火", loseD:"薪火傳到第 {g} 代，{d} 人餓死。長冬照舊等你。", loseRetry:"再燃長冬", loseCalm:"返安居",
     lockOn:"解鎖畫面", lockOff:"鎖定畫面", inboxBtn:"🎁 收傳承",
     flame:"薪火", gen:"世代", genNext:"下一代傳承", genNote:"世代交替唔會重置聚落——建築、資源全部保留，傳承加成永久累積。",
     jobsT:"村民分工", jobsS:"撳 ＋／－ 即刻轉工，產率即刻跟住變",
@@ -590,6 +642,7 @@ var I18N = {
     guideDoneToast:"引導完成 — 聚落交俾你喇 🔥"
   },
   en: {
+    diffAria:"Difficulty", diff_calm:"Settled", diff_calm_s:"Relaxed", diff_lean:"Lean Years", diff_lean_s:"Tense", diff_winter:"Long Winter", diff_winter_s:"Hell", diffGen:"Generation", diffEat:"Food per villager/s", diffFood:"Farm output", diffSoft:"Out of food: all output halves, nobody dies.", diffLoss:"Out of food: one villager starves every {s}s; when everyone is gone the flame dies and this village is lost.", diffSlot:"Each difficulty keeps its own village.", eatRuleSoft:"Running out of food never starves anyone, but halves all output — shown on screen, never deducted silently.", eatRuleHard:"Long Winter: with no food, one villager starves every {s}s; when all are gone the flame dies.", dilStarve:"Out of food — someone starves in {s}s. Send a farmer now!", loseT:"The flame is out — the Long Winter took it", loseD:"The flame reached generation {g}; {d} starved. The Long Winter waits.", loseRetry:"Rekindle the Long Winter", loseCalm:"Back to Settled",
     lockOn:"Unlock screen", lockOff:"Lock screen", inboxBtn:"🎁 Claim legacy",
     flame:"Flame", gen:"Gen", genNext:"Next generation in", genNote:"Generations never reset the settlement — buildings and stores stay; legacy bonuses stack forever.",
     jobsT:"Assign Villagers", jobsS:"Tap ＋／－ to reassign — rates update instantly",
@@ -640,6 +693,7 @@ var I18N = {
     guideDoneToast:"Guide complete — the settlement is yours 🔥"
   },
   ja: {
+    diffAria:"難易度", diff_calm:"安住", diff_calm_s:"気楽", diff_lean:"凶作", diff_lean_s:"緊張", diff_winter:"長冬", diff_winter_s:"地獄", diffGen:"一世代", diffEat:"1人毎秒の食糧", diffFood:"耕作の生産率", diffSoft:"食糧切れ：全生産が半分、死者は出ません。", diffLoss:"食糧切れで {s} 秒ごとに1人餓死。全員いなくなると火が消え、この村は負けです。", diffSlot:"難易度ごとに別の村です。", eatRuleSoft:"食糧が尽きても餓死はしませんが、全生産が半分になります。", eatRuleHard:"長冬：食糧が尽きると {s} 秒ごとに1人餓死、全員いなくなると火が消えます。", dilStarve:"食糧切れ — {s} 秒後に餓死者。すぐ耕作へ！", loseT:"火が消えた——長冬に呑まれた", loseD:"火は第 {g} 世代まで届き、{d} 人が餓死しました。", loseRetry:"長冬をもう一度", loseCalm:"安住へ戻る",
     lockOn:"画面ロック解除", lockOff:"画面をロック", inboxBtn:"🎁 伝承を受け取る",
     flame:"薪火", gen:"世代", genNext:"次の世代まで", genNote:"世代交代で集落はリセットされません——建物も資源も残り、伝承ボーナスは永久に積み上がります。",
     jobsT:"村人の配置", jobsS:"＋／－で即転職、生産率も即変わります",
@@ -690,6 +744,7 @@ var I18N = {
     guideDoneToast:"ガイド完了 — 集落はあなたのもの 🔥"
   },
   ko: {
+    diffAria:"난이도", diff_calm:"안거", diff_calm_s:"느긋", diff_lean:"흉년", diff_lean_s:"긴장", diff_winter:"긴 겨울", diff_winter_s:"지옥", diffGen:"한 세대", diffEat:"1인 초당 식량", diffFood:"경작 생산율", diffSoft:"식량 바닥: 전체 생산 절반, 아무도 죽지 않습니다.", diffLoss:"식량 바닥이면 {s}초마다 1명이 굶어 죽고, 모두 사라지면 불이 꺼져 이 마을은 패배합니다.", diffSlot:"난이도마다 마을이 따로 있습니다.", eatRuleSoft:"식량이 바닥나도 굶어 죽지 않지만 전체 생산이 절반이 됩니다.", eatRuleHard:"긴 겨울: 식량이 없으면 {s}초마다 1명이 굶어 죽고, 모두 사라지면 불이 꺼집니다.", dilStarve:"식량 바닥 — {s}초 뒤 아사자. 바로 경작으로!", loseT:"불이 꺼졌다——긴 겨울이 삼켰다", loseD:"불씨는 {g}세대까지 이어졌고 {d}명이 굶어 죽었습니다.", loseRetry:"긴 겨울 다시", loseCalm:"안거로 돌아가기",
     lockOn:"화면 잠금 해제", lockOff:"화면 잠금", inboxBtn:"🎁 전승 받기",
     flame:"불씨", gen:"세대", genNext:"다음 세대까지", genNote:"세대가 바뀌어도 정착지는 초기화되지 않습니다——건물과 자원은 그대로 남고, 전승 보너스는 영구히 쌓입니다.",
     jobsT:"주민 배치", jobsS:"＋／－를 누르면 즉시 전직하고 생산율도 즉시 바뀝니다",
@@ -760,6 +815,7 @@ function setLang(l){
   document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = T(el.getAttribute("data-t")); });
   document.querySelectorAll("[data-t-aria]").forEach(function(el){ el.setAttribute("aria-label", T(el.getAttribute("data-t-aria"))); });
   if (LOCK) LOCK.relabel();
+  syncDiffUI();
   render();
 }
 
@@ -772,7 +828,8 @@ function freshState(){
     gen:1, genTime:0, age:0, legacies:[], pendingPicks:0,
     kindling:0, skinsOwned:[], equippedSkin:"", starterPackOwned:false,
     ftueDone:false, guideStep:1, guideDone:false,
-    totalBuilt:0, lastSeen:Date.now()
+    totalBuilt:0, lastSeen:Date.now(),
+    starveT:0, starved:0, lost:false
   };
 }
 var S = freshState();
@@ -811,7 +868,7 @@ function computeRates(){
   ["wood","food","stone","jade"].forEach(function(r){
     var workers = 0;
     JOBS.forEach(function(j){ if (j.res===r) workers = S.jobs[j.id]; });
-    out[r] = workers * BASE[r] * bldMult(r) * legacyMult(r) * am * hf;
+    out[r] = workers * BASE[r] * (r === "food" ? DIFF.food : 1) * bldMult(r) * legacyMult(r) * am * hf;
   });
   out.food -= popTotal() * EAT_PER;   /* 食糧消耗，印明 */
   out.hungry = hungry;
@@ -828,10 +885,28 @@ function pay(c){ for (var r in c) S.res[r] -= c[r]; }
 
 /* ---------- 存檔 ---------- */
 var SAVE_HAD_GUIDE = true;   /* 舊 save（冇 guideStep 欄位）推斷用 */
-function save(){ S.lastSeen = Date.now(); try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function save(){
+  S.lastSeen = Date.now();
+  try{
+    var run = {}, w = {};
+    for (var k in S){ if (WALLET_FIELDS.indexOf(k) >= 0) w[k] = S[k]; else run[k] = S[k]; }
+    localStorage.setItem(WALLET_KEY, JSON.stringify(w));      /* 錢包只得一份 */
+    localStorage.setItem(slotKey(diffId), JSON.stringify(run));
+  }catch(e){}
+}
+/* 錢包：有 WALLET_KEY 就讀佢；冇（舊版）就由安居舊存檔搬過嚟 */
+function loadWallet(){
+  try{
+    var raw = localStorage.getItem(WALLET_KEY) || localStorage.getItem(SAVE_KEY);
+    var d = raw ? JSON.parse(raw) : {}, w = {};
+    WALLET_FIELDS.forEach(function(k){ if (d && d[k] !== undefined) w[k] = d[k]; });
+    return w;
+  }catch(e){ return {}; }
+}
+function withWallet(st){ var w = loadWallet(); for (var k in w) st[k] = w[k]; return st; }
 function load(){
   try{
-    var raw = localStorage.getItem(SAVE_KEY);
+    var raw = localStorage.getItem(slotKey(diffId));
     if (!raw) return null;
     var d = JSON.parse(raw);
     SAVE_HAD_GUIDE = !!(d && d.guideStep !== undefined);
@@ -1130,7 +1205,7 @@ function renderJobs(){
     var d = T("job_idle_d");
     if (locked) d = "🔒 " + T("needJade");
     else if (j.res) d = T("perSec") + " <span class='mono'>" + per.toFixed(2) + " " + RES_IC[j.res] + "/s</span>" + (rates.hungry ? " · <span style='color:var(--danger);font-weight:700'>×0.5</span>" : "");
-    var hl = (j.id === "food" && dk && (dk.kind === "hungry" || dk.kind === "foodlow")) ? " dilemma-hl" : "";
+    var hl = (j.id === "food" && dk && (dk.kind === "hungry" || dk.kind === "foodlow" || dk.kind === "starve")) ? " dilemma-hl" : "";
     var gh = (j.id === "food" && !S.guideDone && S.guideStep === 3) ? " guide-hl" : "";
     html += "<div class='job" + (locked?" locked":"") + hl + gh + "'>" +
       "<div class='face' style='background:" + j.bg + "'>" + j.ic + "</div>" +
@@ -1303,7 +1378,9 @@ function syncGoalBar(rates){
 }
 /* 困境判定：優先序 飢餓 > 糧將盡 > 人口滿，同一時間只出一款 */
 function currentDilemma(){
+  if (S.lost) return null;   /* 火熄：結果喺 loseVeil，狀態條唔再催 */
   var rates = computeRates();
+  if (rates.hungry && DIFF.starveS && popTotal() > 0) return { kind:"starve", secs: starveIn() };
   if (rates.hungry) return { kind:"hungry" };
   if (rates.food < -0.01 && S.res.food > 0){
     var secs = S.res.food / Math.abs(rates.food);
@@ -1316,11 +1393,11 @@ var _dilCache = "";
 function syncDilemma(){
   var bar = $("dilemmaBar"); if (!bar) return;
   var d = currentDilemma();
-  var key = (d ? d.kind + "|" + (d.kind === "foodlow" ? d.secs : "") : "none") + "|" + lang;
+  var key = (d ? d.kind + "|" + (d.secs || "") : "none") + "|" + lang;
   if (key === _dilCache) return; _dilCache = key;
   if (!d){ bar.hidden = true; return; }
   bar.hidden = false;
-  setTxt("dilTxt", d.kind === "hungry" ? T("dilHungry") : d.kind === "foodlow" ? T("dilFoodLow").replace("{s}", d.secs) : T("dilPopFull"));
+  setTxt("dilTxt", d.kind === "starve" ? T("dilStarve").replace("{s}", d.secs) : d.kind === "hungry" ? T("dilHungry") : d.kind === "foodlow" ? T("dilFoodLow").replace("{s}", d.secs) : T("dilPopFull"));
   var btn = $("dilBtn");
   btn.textContent = d.kind === "popfull" ? T("dilGoBuild") : T("dilGoFood");
   btn.setAttribute("data-dil", d.kind);
@@ -1548,15 +1625,85 @@ function checkAges(){
   }
 }
 
+/* ---------- 長冬：餓死同火熄 ---------- */
+/* 糧盡計時：夠 DIFF.starveS 秒就餓死一人（先閒人，後人最多嗰份工）；全村死光 = 火熄（真輸）。回傳 true = 火熄 */
+function starveTick(dt){
+  if (!DIFF.starveS) { S.starveT = 0; return false; }
+  if (S.res.food > 0.01 || popTotal() === 0){ S.starveT = 0; }
+  else {
+    S.starveT = (S.starveT || 0) + dt;
+    if (S.starveT >= DIFF.starveS){
+      S.starveT = 0;
+      var job = "idle";
+      if (!S.jobs.idle){ ["wood","food","stone","jade"].forEach(function(j){ if (S.jobs[j] > (S.jobs[job] || 0)) job = j; }); }
+      S.jobs[job] -= 1; S.starved = (S.starved || 0) + 1;
+      beep(196, 0.25, "sawtooth", 0.04);
+      save();
+    }
+  }
+  if (popTotal() === 0){ fireOut(); return true; }
+  return false;
+}
+function starveIn(){ return Math.max(1, Math.ceil(DIFF.starveS - (S.starveT || 0))); }
+function fireOut(){
+  if (!S.lost){ S.lost = true; save(); }
+  closeTab();
+  $("loseD").textContent = T("loseD").replace("{g}", S.gen).replace("{d}", S.starved || 0);
+  $("loseVeil").classList.add("on");
+  if (LOCK) LOCK.roundEnd();   /* 回合完：解鎖 */
+}
+/* 換難度：存低而家條村，讀返嗰個難度條村（冇就新開），錢包照帶 */
+function switchDiff(id){
+  if (!DIFFS[id] || id === diffId) return;
+  save();
+  applyDiff(id);
+  try{ localStorage.setItem(DIFF_KEY, diffId); }catch(e){}
+  S = withWallet(load() || freshState());
+  lastTick = Date.now();
+  $("loseVeil").classList.remove("on");
+  _dilCache = "";
+  syncDiffUI(); render();
+  if (S.lost) fireOut();
+}
+function newWinterRun(){
+  S = withWallet(freshState()); S.ftueDone = true; S.guideDone = true;
+  save(); _dilCache = "";
+  $("loseVeil").classList.remove("on");
+  lastTick = Date.now(); render();
+  if (LOCK) LOCK.roundStart();   /* 再燃 = 新回合：自動鎖 */
+}
+function syncDiffUI(){
+  document.querySelectorAll("#diffSeg button").forEach(function(b){ b.setAttribute("aria-checked", b.getAttribute("data-diff") === diffId ? "true" : "false"); });
+  var n = $("diffNote");
+  if (n){
+    var base = DIFFS.calm;
+    var pct = Math.round(DIFF.food * 100);
+    n.innerHTML = "<b>" + T("diff_" + diffId) + "</b> · " + T("diffGen") + " <span class='mono'>" + DIFF.genS + "s</span>" +
+      " · " + T("diffEat") + " <span class='mono'>" + DIFF.eat.toFixed(2) + "</span>" +
+      " · " + T("diffFood") + " <span class='mono'>" + pct + "%</span><br>" +
+      (DIFF.starveS ? "<span class='lossline'>" + T("diffLoss").replace("{s}", DIFF.starveS) + "</span>" : T("diffSoft")) +
+      " " + T("diffSlot");
+  }
+  var en = $("eatNum"); if (en) en.textContent = DIFF.eat.toFixed(2);
+  var er = $("eatRule"); if (er) er.textContent = DIFF.starveS ? T("eatRuleHard").replace("{s}", DIFF.starveS) : T("eatRuleSoft");
+}
+document.querySelectorAll("#diffSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ switchDiff(b.getAttribute("data-diff")); beep(500, 0.05, "sine", 0.03); });
+});
+$("loseRetry").addEventListener("click", function(){ newWinterRun(); });
+$("loseCalm").addEventListener("click", function(){ switchDiff("calm"); if (LOCK) LOCK.roundStart(); });
+
 /* ---------- 主循環 ---------- */
 var lastTick = Date.now();
 function tick(){
   var now = Date.now();
   var dt = Math.min(2, (now - lastTick) / 1000); lastTick = now;
+  if (S.lost){ render(); return; }   /* 火熄：村停咗，等玩家揀 */
   var rates = computeRates();
   ["wood","food","stone","jade"].forEach(function(r){
     S.res[r] = Math.max(0, Math.min(cap(r), S.res[r] + rates[r] * dt));
   });
+  if (starveTick(dt)){ render(); return; }
   S.genTime += dt;
   if (S.genTime >= GEN_SECONDS) generationTurn();
   /* 引導步 2：有伐木村民真係開緊工，累計 1.5 秒即完成 */
@@ -1663,7 +1810,7 @@ $("titleEnter").addEventListener("click", function(){
   $("titleVeil").classList.remove("on");
   beep(660, 0.15, "sine", 0.06); setTimeout(function(){ beep(880, 0.2, "sine", 0.06); }, 120);
   flashGo(); spawnBurst(cv.width/2, cv.height-80, 26, ["#ffd98a","#f59e42","#fff3d6"]);
-  if (LOCK) LOCK.roundStart();   /* 入村 = 回合開始：自動鎖 */
+  if (LOCK && !S.lost) LOCK.roundStart();   /* 入村 = 回合開始：自動鎖（火熄就唔鎖，等玩家揀） */
 });
 $("inboxBtn").addEventListener("click", function(){ openInbox(); beep(600, 0.05, "sine", 0.03); });
 
@@ -1738,7 +1885,9 @@ if (window.DawnFocusLock){
   console.error("Fire and Hope: shared Dawn Focus Lock did not load");
 }
 window.FIREANDHOPE = { lock: function(){ return LOCK; }, inbox: inboxCount, generationTurn: function(){ generationTurn(); render(); },
-  openTab: openTab, closeTab: closeTab, openInbox: openInbox };
+  openTab: openTab, closeTab: closeTab, openInbox: openInbox,
+  difficulty: function(){ return { id: diffId, genS: GEN_SECONDS, eat: EAT_PER, food: DIFF.food, starveS: DIFF.starveS }; },
+  setDifficulty: switchDiff, rates: computeRates, state: function(){ return S; } };
 
 /* ---------- HUD：撳住先見產率／上限（漸進披露），放手即收 ---------- */
 (function hudPeek(){
@@ -1794,8 +1943,9 @@ window.__fhScene = function(){
 /* ---------- 啟動：離線收益（時間戳實算，逐項印明） ---------- */
 (function init(){
   var loaded = load();
+  if (!loaded) S = withWallet(freshState());
   if (loaded){
-    S = loaded;
+    S = withWallet(loaded);
     /* 老 save 推斷：有任何進度即視為已引導（ftueDone＋guideDone），唔好誤出 FTUE／引導 */
     var hasProgress = (S.jobs.wood + S.jobs.food + S.jobs.stone + S.jobs.jade) > 0 ||
       S.totalBuilt > 0 || S.gen > 1 || S.age > 0 || S.legacies.length > 0 || S.pendingPicks > 0 ||
@@ -1835,7 +1985,9 @@ window.__fhScene = function(){
   });
   document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = T(el.getAttribute("data-t")); });
   document.querySelectorAll("[data-t-aria]").forEach(function(el){ el.setAttribute("aria-label", T(el.getAttribute("data-t-aria"))); });
+  syncDiffUI();
   render();
+  if (S.lost) fireOut();
   if (ftueActive()) openTab("jobs");
   (function loop(t){ drawScene(t || 0); requestAnimationFrame(loop); })(0);
 })();

@@ -4,7 +4,7 @@
 //         scene box pixel-identical, and nothing (veil, toast, flash, floating text) appears over it
 //   (iii) round start (入村, each new generation, back from the inheritance inbox) sets locked;
 //         opening the inbox (round end) releases it
-//   (iv)  difficulty — NOT BUILT: blocked on Hector (challenge ruleset vs idle-genre exemption); reported as SKIP
+//   (iv)  difficulty — see tests/difficulty.test.mjs (長冬 · 地獄 tier with a real loss)
 // plus: the lock is the ONE shared lib loaded by URL (served copy MD5-pinned), the page carries no vendored copy,
 //       and when the shared URL fails the corner says so (red "!") instead of a silent game with no lock.
 //
@@ -178,7 +178,6 @@ for (const mode of LIVE ? ["live"] : ["served"]) {
   await ctx.close();
 }
 
-console.log("\n  SKIP (iv) difficulty selector — not built: Hector has not picked challenge ruleset vs idle-genre exemption (todo says do not build until he picks)");
 await browser.close();
 if (server) server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
