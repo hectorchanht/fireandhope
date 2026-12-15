@@ -290,11 +290,21 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 .scene .genbar{position:absolute;left:0;right:0;bottom:0;height:5px;margin:0;border:none;border-radius:0;background:rgba(0,0,0,.35);z-index:2}
 .view#sheet{flex:0 0 auto;height:min(46dvh,380px);margin-top:0;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 8px;box-shadow:var(--shadow)}
 .view#sheet[hidden]{display:none}
+/* ===== Dawn Game Chrome v1（共用 lib，conv-482）：.wrap 做 host；頂 = HUD header，底 = 4 個 tab；畫面靠 --dgc-top／--dgc-bottom 讓位 ===== */
+.wrap{padding-top:calc(var(--dgc-top,env(safe-area-inset-top)) + 6px);padding-bottom:calc(var(--dgc-bottom,env(safe-area-inset-bottom)) + 6px);
+  --dgc-bg:rgba(18,14,10,.97);--dgc-ink:#ffe9c9;--dgc-dim:rgba(255,233,201,.66);--dgc-line:rgba(255,233,201,.2);--dgc-on:#ff8a3d}
+.dgc-header .hudrow{padding:5px 6px 5px 8px;align-items:center}
+#dgcTab-ages{position:relative}
+/* 主掣「迎新人」= 畫面右下角嘅動作掣（tab 只導航、唔做動作；Material FAB 獨立於導航列） */
+/* 掣底 = 屋頂線之上（canvas 闊 720 單位；地面線 62 + 倉／玉坊最高 45 單位），唔遮右邊嘅建築 */
+.scene{container-type:inline-size}
+.scene .recruit.fab{position:absolute;right:8px;bottom:calc(110 * 100cqw / 720 + 6px);z-index:4;width:auto;min-height:48px;padding:6px 14px;font-size:16px;border-width:2px;border-radius:99px;box-shadow:0 3px 0 var(--ink),0 6px 14px rgba(0,0,0,.35);white-space:nowrap;touch-action:manipulation}
+.scene .recruit.fab:disabled{background:rgba(18,14,10,.82);color:rgba(255,233,201,.72);border-color:rgba(255,233,201,.28);box-shadow:none}
+.scene .recruit.fab .costp{margin-left:4px;padding:1px 7px;font-size:12.5px}
+.scene .recruit.fab:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}
+/* 共用 lib 載入失敗時嘅後備 tab 行（唔准靜靜雞冇導航） */
 .tabbar{gap:6px;margin-top:0}
-.tabbar button[data-tab]{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;font-size:12.5px;line-height:1.2;border-width:2px;border-radius:12px}
-.tabbar button[data-tab] i{font-style:normal;font-size:17px}
-.tabbar .recruit{flex:1.35 1 0;width:auto;min-width:0;padding:6px 4px;font-size:16px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
-.tabbar .recruit .costp{margin-left:4px;padding:1px 7px;font-size:12.5px}
+.tabbar .chromeErr{flex:none;width:44px;border-color:#e06a5a;color:#e06a5a}
 .setSheet h3{margin-bottom:12px}
 .setRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .setLab{font-weight:900;font-size:14px}
@@ -316,9 +326,8 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 #statusStrip #guideSkip{min-height:34px}
 #statusStrip .stripHide{display:none!important}
 /* 分頁：喺狀態條上面拉起一塊抽屜（玩家自己撳先出），畫面尺寸、村民位置一律唔郁 */
-.view#sheet{position:absolute;left:8px;right:8px;bottom:var(--sheetBottom,112px);z-index:20;max-height:calc(100dvh - var(--sheetBottom,112px) - 72px);box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+.view#sheet{position:absolute;left:8px;right:8px;bottom:var(--sheetBottom,112px);z-index:20;max-height:calc(100dvh - var(--sheetBottom,112px) - var(--dgc-top,64px) - 8px);box-shadow:0 -6px 18px rgba(0,0,0,.45)}
 /* 傳承收件匣：世代／紀年結果入呢度，等玩家得閒先開 */
-.tabbar button[data-tab]{position:relative}
 .inboxBadge{position:absolute;top:3px;right:6px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--flame);color:var(--bg);border:2px solid var(--ink);font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:700;line-height:16px;font-style:normal}
 .inboxBadge[hidden]{display:none}
 #inboxBtn{margin:4px 0 10px}
@@ -340,16 +349,18 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 <meta name="twitter:image" content="https://fireandhope.dawnstudio.app/og.png" />
 <!-- GAME FOCUS LOCK: the one shared Dawn component (DawnFocusLock v1), loaded by URL only (no vendored copy) -->
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
+<!-- DAWN GAME CHROME: the one shared Dawn game header + footer tabs (DawnGameChrome v1, conv-482), loaded by URL only -->
+<script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 </head>
 <body>
 <div class="wrap">
 
   <!-- 畫面第一法（2026-12-01）：聚落畫面係首屏主角；HUD 疊喺畫面上邊緣，撳住先見產率／上限；
-       非玩法（語言、兌換碼）全部入 ⚙ 設定；底部只留迎新人主掣 + 3 個 tab -->
+       非玩法（語言、兌換碼）全部入 ⚙ 設定；底部 = 共用 Dawn Game Chrome 4 個 tab，迎新人係畫面右下嘅動作掣 -->
   <div class="scene" id="sceneBox">
     <canvas id="cv" width="720" height="430"></canvas>
-    <!-- Dawn game chrome header (Dawn-Design §7, conv-482): resources/identity along the top of the stage; footer tabs = nav#tabbar -->
-    <header class="hudstack" data-game-chrome="header">
+    <!-- HUD 源頭：Dawn Game Chrome v1 會將 .hudrow 搬入共用 header（#dgcHeader）；lib 載唔到就留喺畫面頂 -->
+    <div class="hudstack" id="hudHome">
       <div class="hudrow">
         <div class="hud" id="hud" role="button" tabindex="0" data-t-aria="hudAria">
           <span class="hp r-wood"><i>🪵</i><b class="amt" id="rWood">0</b><span class="rate" id="rtWood">+0.0/s</span><span class="cap" id="capWood"></span></span>
@@ -363,12 +374,14 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
         </div>
         <button type="button" id="gearBtn" data-t-aria="setT">⚙</button>
       </div>
-    </header>
+      <b class="inboxBadge" id="inboxBadge" hidden></b>
+    </div>
     <!-- 紀年／食糧狀態已併入火勢 goal pill；元素保留俾 render 寫入，唔顯示 -->
     <div class="sceneTag" hidden>
       <span class="pill" id="agePill">🔥 火種紀</span>
       <span class="pill" id="statePill">🍚 食糧充足</span>
     </div>
+    <button class="recruit fab" id="recruitBtn" type="button"></button>
     <div class="genbar"><i id="genFill"></i></div>
   </div>
   <!-- 狀態條（畫面外）：目標／困境／引導，固定高度 -->
@@ -392,13 +405,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
     </div>
   </div>
 
-  <!-- 底部一行：主掣（迎新人）+ 分工／建築／紀年；撳 tab 先展開分頁，再撳一下收返 -->
-  <nav class="tabbar" id="tabbar" data-game-chrome="footer">
-    <button class="recruit" id="recruitBtn" type="button"></button>
-    <button type="button" data-tab="jobs"><i>🏕</i><span data-t="tabJobs">分工</span></button>
-    <button type="button" data-tab="build"><i>🏗</i><span data-t="tabBuild">建築</span></button>
-    <button type="button" data-tab="ages"><i>🕯</i><span data-t="tabAges">紀年</span><b class="inboxBadge" id="inboxBadge" hidden></b></button>
-  </nav>
+  <!-- 底部 tab = 共用 Dawn Game Chrome v1（#dgcTabs）：村／分工／建築／紀年；撳「村」收返分頁 -->
 
   <!-- 分工 -->
   <h2 class="sec"><span data-t="jobsT">村民分工</span> <small data-t="jobsS">撳 ＋／－ 即刻轉工，產率即刻跟住變</small></h2>
@@ -620,7 +627,7 @@ var I18N = {
     offGen:"期間世代交替咗", offGen2:"次——傳承抉擇等緊你。",
     wipe1:"真係要清除存檔？聚落會由火種重新開始。", wipe2:"再撳一次確認清除",
     durH:"小時", durM:"分鐘", durS:"秒",
-    tabJobs:"分工", tabBuild:"建築", tabAges:"紀年", setT:"設定", setLang:"語言", hudAria:"資源（撳住睇產率同上限）", recruitAria:"迎新人入村",
+    tabHome:"村", tabJobs:"分工", tabBuild:"建築", tabAges:"紀年", setT:"設定", setLang:"語言", hudAria:"資源（撳住睇產率同上限）", recruitAria:"迎新人入村",
     titleSub:"一粒火種，傳過千代——放置文明，文明只向前。", titlePass:"老人將火種交到下一代手上", titleEnter:"接火入村", skip:"跳過", cerDone:"收下傳承",
     sig_idle:"守火", sig_wood:"木屑飛散", sig_food:"鋤地揚塵", sig_stone:"石火花", sig_jade:"玉光浮升",
     cerGenT:"世代交替——火種傳落去", cerGenD:"傳承加成逐項揭曉，最大嗰項壓軸。", cerAgeT:"紀年里程碑", cerAgeD:"文明跨入新紀年，加成即刻生效。",
@@ -671,7 +678,7 @@ var I18N = {
     offGen:"Generations turned", offGen2:"times while away — legacy choices await.",
     wipe1:"Really clear the save? The settlement restarts from a single spark.", wipe2:"Tap again to confirm clear",
     durH:"h", durM:"m", durS:"s",
-    tabJobs:"Crew", tabBuild:"Build", tabAges:"Ages", setT:"Settings", setLang:"Language", hudAria:"Resources (press and hold for rates and caps)", recruitAria:"Welcome a new villager",
+    tabHome:"Camp", tabJobs:"Crew", tabBuild:"Build", tabAges:"Ages", setT:"Settings", setLang:"Language", hudAria:"Resources (press and hold for rates and caps)", recruitAria:"Welcome a new villager",
     titleSub:"One spark, passed through a thousand generations — an idle civilisation that only moves forward.", titlePass:"The elder passes the flame to the next generation", titleEnter:"Take the flame", skip:"Skip", cerDone:"Receive the legacy",
     sig_idle:"Fire-tending", sig_wood:"Wood chips fly", sig_food:"Hoe dust rises", sig_stone:"Stone sparks", sig_jade:"Jade glow rises",
     cerGenT:"A New Generation — The Flame Passes On", cerGenD:"Legacy bonuses revealed one by one — the biggest comes last.", cerAgeT:"Age Milestone", cerAgeD:"Your civilisation enters a new age; the bonus applies at once.",
@@ -722,7 +729,7 @@ var I18N = {
     offGen:"不在中に世代が", offGen2:"回交代しました——伝承の選択が待っています。",
     wipe1:"本当にセーブを消しますか？集落は火種からやり直しになります。", wipe2:"もう一度押して確定",
     durH:"時間", durM:"分", durS:"秒",
-    tabJobs:"配置", tabBuild:"建物", tabAges:"年代", setT:"設定", setLang:"言語", hudAria:"資源（長押しで生産量と上限）", recruitAria:"新しい村人を迎える",
+    tabHome:"村", tabJobs:"配置", tabBuild:"建物", tabAges:"年代", setT:"設定", setLang:"言語", hudAria:"資源（長押しで生産量と上限）", recruitAria:"新しい村人を迎える",
     titleSub:"一つの火種が千代を渡る——前へだけ進む放置文明。", titlePass:"長老が次の世代へ火種を渡します", titleEnter:"火を受けて村へ", skip:"スキップ", cerDone:"伝承を受け取る",
     sig_idle:"火守り", sig_wood:"木屑が舞う", sig_food:"鍬の土ぼこり", sig_stone:"石の火花", sig_jade:"玉の光が昇る",
     cerGenT:"世代交代——火種が渡る", cerGenD:"伝承ボーナスを一つずつ発表、最大のものは最後に。", cerAgeT:"年代の節目", cerAgeD:"文明は新しい年代へ、ボーナスは即適用。",
@@ -773,7 +780,7 @@ var I18N = {
     offGen:"부재 중 세대가", offGen2:"번 교체되었습니다——전승 선택이 기다립니다.",
     wipe1:"정말 저장 데이터를 지울까요? 정착지가 불씨부터 다시 시작합니다.", wipe2:"한 번 더 눌러 확인",
     durH:"시간", durM:"분", durS:"초",
-    tabJobs:"배치", tabBuild:"건물", tabAges:"시대", setT:"설정", setLang:"언어", hudAria:"자원 (길게 눌러 생산량과 상한 보기)", recruitAria:"새 주민 맞이하기",
+    tabHome:"마을", tabJobs:"배치", tabBuild:"건물", tabAges:"시대", setT:"설정", setLang:"언어", hudAria:"자원 (길게 눌러 생산량과 상한 보기)", recruitAria:"새 주민 맞이하기",
     titleSub:"불씨 하나가 천 세대를 건넙니다——앞으로만 나아가는 방치 문명.", titlePass:"어른이 다음 세대에게 불씨를 건넵니다", titleEnter:"불을 받아 마을로", skip:"건너뛰기", cerDone:"전승 받기",
     sig_idle:"불 지키기", sig_wood:"나무 조각이 튄다", sig_food:"괭이 흙먼지", sig_stone:"돌 불꽃", sig_jade:"옥빛이 떠오른다",
     cerGenT:"세대 교체——불씨가 전해진다", cerGenD:"전승 보너스가 하나씩 공개되고, 가장 큰 것이 마지막에.", cerAgeT:"시대 이정표", cerAgeD:"문명이 새 시대로 들어서며 보너스가 즉시 적용됩니다.",
@@ -816,6 +823,7 @@ function setLang(l){
   document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = T(el.getAttribute("data-t")); });
   document.querySelectorAll("[data-t-aria]").forEach(function(el){ el.setAttribute("aria-label", T(el.getAttribute("data-t-aria"))); });
   if (LOCK) LOCK.relabel();
+  if (CHROME) CHROME.relabel();
   syncDiffUI();
   render();
 }
@@ -1828,14 +1836,42 @@ $("inboxBtn").addEventListener("click", function(){ openInbox(); beep(600, 0.05,
   pa.appendChild($("legacyList")); pa.appendChild(document.querySelector(".foot"));
   view.id = "sheet"; view.hidden = true;
   view.appendChild(pj); view.appendChild(pb); view.appendChild(pa);
-  wrap.insertBefore(view, $("tabbar"));
-  document.querySelectorAll("#tabbar button[data-tab]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var id = b.getAttribute("data-tab");
-      if (!$("sheet").hidden && CUR_TAB === id) closeTab(); else openTab(id);
-      beep(500, 0.05, "sine", 0.03);
+  wrap.appendChild(view);
+})();
+
+/* ---------- Dawn Game Chrome v1（共用 lib，by URL）：header = HUD，footer = 村／分工／建築／紀年 ----------
+   Tab 只導航（Apple HIG／Material 3）：「村」= 返畫面（收分頁），其餘三個開分頁；迎新人係畫面上嘅動作掣。 */
+var CHROME = null;
+(function mountChrome(){
+  var TABS = [["home","🔥","tabHome"],["jobs","🏕","tabJobs"],["build","🏗","tabBuild"],["ages","🕯","tabAges"]];
+  function onTab(key){
+    if (key === "home") closeTab(); else openTab(key);
+    beep(500, 0.05, "sine", 0.03);
+  }
+  var badgeEl = $("inboxBadge");   /* 留住 reference：relabel 改 textContent 會將佢由 tab 拆走，之後再掛返 */
+  function badge(){ var t = document.querySelector('[data-tab="ages"]'); if (badgeEl && t && badgeEl.parentNode !== t) t.appendChild(badgeEl); }
+  if (window.DawnGameChrome){
+    var api = DawnGameChrome.mount(document.querySelector(".wrap"), {
+      adopt: ".hudrow", active: "home", lang: function(){ return lang; },
+      navLabel: { zh: "村落選單", en: "Village", ja: "村メニュー", ko: "마을 메뉴" },
+      tabs: TABS.map(function(t){ return { key: t[0], label: function(){ return t[1] + " " + T(t[2]); } }; }),
+      onTab: onTab
     });
-  });
+    CHROME = { setActive: api.setActive, relabel: function(){ api.relabel(); badge(); }, api: api };
+    badge();
+    return;
+  }
+  /* 唔准靜靜雞冇導航：共用 lib 載入失敗 → 後備 tab 行 + 紅色「!」（撳一下重新載入） */
+  console.error("Fire and Hope: shared Dawn Game Chrome did not load");
+  var nav = document.createElement("nav"); nav.className = "tabbar"; nav.id = "tabbar";
+  var err = document.createElement("button"); err.type = "button"; err.className = "chromeErr"; err.textContent = "!";
+  err.title = "Game chrome failed to load — tap to reload"; err.setAttribute("aria-label", err.title); err.onclick = function(){ location.reload(); };
+  nav.appendChild(err);
+  TABS.forEach(function(t){ var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-tab", t[0]); b.addEventListener("click", function(){ onTab(t[0]); }); nav.appendChild(b); });
+  document.querySelector(".wrap").appendChild(nav);
+  function relabel(){ TABS.forEach(function(t){ nav.querySelector('[data-tab="' + t[0] + '"]').textContent = t[1] + " " + T(t[2]); }); badge(); }
+  CHROME = { setActive: function(k){ nav.querySelectorAll("[data-tab]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-tab") === k); }); }, relabel: relabel };
+  relabel(); CHROME.setActive("home");
 })();
 
 /* ---------- 分頁：預設收埋，首屏 = 畫面 + HUD + 主掣；撳 tab 先喺畫面下面展開 ---------- */
@@ -1846,12 +1882,12 @@ function placeSheet(){
 }
 function openTab(id){
   CUR_TAB = id; placeSheet(); $("sheet").hidden = false;
-  document.querySelectorAll("#tabbar button[data-tab]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-tab") === id); });
+  if (CHROME) CHROME.setActive(id);
   ["jobs","build","ages"].forEach(function(p){ $("page-" + p).classList.toggle("on", p === id); });
 }
 function closeTab(){
   CUR_TAB = null; $("sheet").hidden = true;
-  document.querySelectorAll("#tabbar button[data-tab]").forEach(function(x){ x.classList.remove("on"); });
+  if (CHROME) CHROME.setActive("home");
 }
 
 /* ---------- 畫面跟盒：canvas 闊度固定 720 單位，高度跟可用空間——多出嚟嘅係天，地面永遠喺底 ---------- */
