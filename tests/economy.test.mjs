@@ -120,7 +120,8 @@ function saveOf(over) {
   const s = await page.evaluate(() => JSON.parse(JSON.stringify(window.FIREANDHOPE.state())));
   const veil = await page.evaluate(() => ({ on: document.getElementById("offVeil").classList.contains("on"), gen: document.getElementById("offGen").textContent, gains: document.getElementById("offGains").textContent }));
   check("10 min away: wood = 2×0.8×600×50% = 480", s.res.wood > 478 && s.res.wood < 484, String(s.res.wood));
-  check("negative food rate is not charged offline (food stays 400)", s.res.food > 399 && s.res.food <= 400, String(s.res.food));
+  // live ticks after load eat 0.6/s; an offline charge would leave ~40 (600 s × 0.6), so >390 separates them
+  check("negative food rate is not charged offline (food stays ~400)", s.res.food > 390 && s.res.food <= 400, String(s.res.food));
   check("offline generations counted: 600s / 100s = 6 turns, 6 picks waiting", s.gen === 7 && s.pendingPicks === 6, JSON.stringify({ gen: s.gen, picks: s.pendingPicks }));
   check("offline report veil shows, names the 6 turns and the gains", veil.on && /6/.test(veil.gen) && /480/.test(veil.gains), JSON.stringify(veil));
   check("no page errors (offline)", errors.length === 0, errors.join(" | "));

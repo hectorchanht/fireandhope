@@ -348,7 +348,8 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
        非玩法（語言、兌換碼）全部入 ⚙ 設定；底部只留迎新人主掣 + 3 個 tab -->
   <div class="scene" id="sceneBox">
     <canvas id="cv" width="720" height="430"></canvas>
-    <div class="hudstack">
+    <!-- Dawn game chrome header (Dawn-Design §7, conv-482): resources/identity along the top of the stage; footer tabs = nav#tabbar -->
+    <header class="hudstack" data-game-chrome="header">
       <div class="hudrow">
         <div class="hud" id="hud" role="button" tabindex="0" data-t-aria="hudAria">
           <span class="hp r-wood"><i>🪵</i><b class="amt" id="rWood">0</b><span class="rate" id="rtWood">+0.0/s</span><span class="cap" id="capWood"></span></span>
@@ -362,7 +363,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
         </div>
         <button type="button" id="gearBtn" data-t-aria="setT">⚙</button>
       </div>
-    </div>
+    </header>
     <!-- 紀年／食糧狀態已併入火勢 goal pill；元素保留俾 render 寫入，唔顯示 -->
     <div class="sceneTag" hidden>
       <span class="pill" id="agePill">🔥 火種紀</span>
@@ -392,7 +393,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
   </div>
 
   <!-- 底部一行：主掣（迎新人）+ 分工／建築／紀年；撳 tab 先展開分頁，再撳一下收返 -->
-  <nav class="tabbar" id="tabbar">
+  <nav class="tabbar" id="tabbar" data-game-chrome="footer">
     <button class="recruit" id="recruitBtn" type="button"></button>
     <button type="button" data-tab="jobs"><i>🏕</i><span data-t="tabJobs">分工</span></button>
     <button type="button" data-tab="build"><i>🏗</i><span data-t="tabBuild">建築</span></button>

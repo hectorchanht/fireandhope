@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node focus-lock.test.mjs && node difficulty.test.mjs && node economy.test.mjs",
-    "test:live": "node focus-lock.test.mjs --live && node difficulty.test.mjs --live && node economy.test.mjs --live"
+    "test": "node focus-lock.test.mjs && node difficulty.test.mjs && node economy.test.mjs && node game-chrome.test.mjs",
+    "test:live": "node focus-lock.test.mjs --live && node difficulty.test.mjs --live && node economy.test.mjs --live && node game-chrome.test.mjs --live"
   },
   "devDependencies": {
     "playwright": "1.65.2"
