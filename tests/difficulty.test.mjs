@@ -69,6 +69,11 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
   const ui = await page.evaluate(() => ({ note: document.getElementById("diffNote").textContent, eat: document.getElementById("eatNum").textContent,
     checked: document.querySelector('#diffSeg button[aria-checked="true"]').dataset.diff, saved: localStorage.getItem("yu-jiang-xin-huo-diff") }));
   check("(iv) the title prints the tier's numbers + the loss rule; choice remembered", /60s/.test(ui.note) && /火熄/.test(ui.note) && ui.eat === "0.20" && ui.checked === "winter" && ui.saved === "winter", JSON.stringify(ui));
+  // design-lint T7 (conv-427): the rule prose sits in a closed <details>, only the stat line + a short warning summary stand on the surface
+  const t7 = await page.evaluate(() => { const d = document.getElementById("diffRule"), sum = document.getElementById("diffRuleSum");
+    return { tag: d && d.tagName, open: d && d.open, sum: sum && sum.textContent, sumVis: !!(sum && sum.getClientRects().length), inside: !!(d && d.contains(document.querySelector("#diffNote .lossline"))), stats: document.getElementById("diffStats").textContent }; });
+  check("T7: 長冬 loss rule lives in a closed <details>; the summary still warns (⚠) on the surface; stat line stays visible",
+    t7.tag === "DETAILS" && t7.open === false && t7.inside && t7.sumVis && /⚠/.test(t7.sum) && /60s/.test(t7.stats) && !/火熄/.test(t7.stats), JSON.stringify(t7));
   check("no page errors (selector)", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }

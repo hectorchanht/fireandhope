@@ -201,6 +201,14 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 .diffseg button:focus-visible{outline:3px solid #ffe9c9;outline-offset:2px}
 .diffnote{margin:8px 2px 0;font-size:12.5px;line-height:1.55;color:#e6d9b8}
 .diffnote b{color:#ffe9c9}.diffnote .lossline{color:#ffb3a6;font-weight:700}
+.diffrule{margin-top:4px}
+.diffrule summary{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer;list-style:none;font-weight:700;color:#e6d9b8;border-bottom:1px dotted rgba(230,217,184,.55)}
+.diffrule summary::-webkit-details-marker{display:none}
+.diffrule summary::after{content:"＋";font-size:11px;opacity:.8}
+.diffrule[open] summary::after{content:"－"}
+.diffrule summary:focus-visible{outline:3px solid #ffe9c9;outline-offset:2px;border-radius:4px}
+.diffrule.hard summary{color:#ffb3a6;border-bottom-color:rgba(255,179,166,.6)}
+.diffrule p{margin:4px 0 0}
 #loseVeil .sheet{text-align:center}
 #loseVeil h3{color:var(--danger)}
 .loseBtns{display:flex;gap:8px;margin-top:12px}.loseBtns .bigbtn{flex:1}
@@ -502,7 +510,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
         <button type="button" role="radio" data-diff="lean" aria-checked="false"><span data-t="diff_lean">歉收</span><small data-t="diff_lean_s">緊張</small></button>
         <button type="button" role="radio" data-diff="winter" aria-checked="false"><span data-t="diff_winter">長冬</span><small data-t="diff_winter_s">地獄</small></button>
       </div>
-      <p class="diffnote" id="diffNote"></p>
+      <div class="diffnote" id="diffNote"><div class="diffstats" id="diffStats"></div><details class="diffrule" id="diffRule"><summary id="diffRuleSum"></summary><p id="diffRuleTxt"></p></details></div>
     </div>
     <button class="bigbtn" id="titleEnter" type="button">🔥 <span data-t="titleEnter">接火入村</span></button>
   </div>
@@ -592,7 +600,7 @@ var LEGACIES = [
 
 var I18N = {
   zh: {
-    diffAria:"難度", diff_calm:"安居", diff_calm_s:"輕鬆", diff_lean:"歉收", diff_lean_s:"緊張", diff_winter:"長冬", diff_winter_s:"地獄", diffGen:"一代", diffEat:"每人每秒食", diffFood:"耕作產率", diffSoft:"糧盡：全體產率減半，唔會死人。", diffLoss:"糧盡每 {s} 秒餓死一人；全村死光 = 火熄，呢條村就輸咗。", diffSlot:"每個難度各有一條村，互不影響。", eatRuleSoft:"食糧見底唔會餓死人，但全體產率減半——印喺畫面上，唔會靜靜雞扣。", eatRuleHard:"長冬：食糧見底每 {s} 秒餓死一人，全村死光即火熄。", dilStarve:"糧盡 — {s} 秒後有人餓死。即刻派人耕作！", loseT:"火熄——長冬吞咗薪火", loseD:"薪火傳到第 {g} 代，{d} 人餓死。長冬照舊等你。", loseRetry:"再燃長冬", loseCalm:"返安居",
+    diffAria:"難度", diff_calm:"安居", diff_calm_s:"輕鬆", diff_lean:"歉收", diff_lean_s:"緊張", diff_winter:"長冬", diff_winter_s:"地獄", diffGen:"一代", diffEat:"每人每秒食", diffFood:"耕作產率", diffSoft:"糧盡：全體產率減半，唔會死人。", diffLoss:"糧盡每 {s} 秒餓死一人；全村死光 = 火熄，呢條村就輸咗。", diffSlot:"每個難度各有一條村，互不影響。", diffRuleSoft:"糧盡規則：唔會死人", diffRuleHard:"⚠ 糧盡會餓死人 · 可輸", eatRuleSoft:"食糧見底唔會餓死人，但全體產率減半——印喺畫面上，唔會靜靜雞扣。", eatRuleHard:"長冬：食糧見底每 {s} 秒餓死一人，全村死光即火熄。", dilStarve:"糧盡 — {s} 秒後有人餓死。即刻派人耕作！", loseT:"火熄——長冬吞咗薪火", loseD:"薪火傳到第 {g} 代，{d} 人餓死。長冬照舊等你。", loseRetry:"再燃長冬", loseCalm:"返安居",
     lockOn:"解鎖畫面", lockOff:"鎖定畫面", inboxBtn:"🎁 收傳承",
     flame:"薪火", gen:"世代", genNext:"下一代傳承", genNote:"世代交替唔會重置聚落——建築、資源全部保留，傳承加成永久累積。",
     jobsT:"村民分工", jobsS:"撳 ＋／－ 即刻轉工，產率即刻跟住變",
@@ -643,7 +651,7 @@ var I18N = {
     guideDoneToast:"引導完成 — 聚落交俾你喇 🔥"
   },
   en: {
-    diffAria:"Difficulty", diff_calm:"Settled", diff_calm_s:"Relaxed", diff_lean:"Lean Years", diff_lean_s:"Tense", diff_winter:"Long Winter", diff_winter_s:"Hell", diffGen:"Generation", diffEat:"Food per villager/s", diffFood:"Farm output", diffSoft:"Out of food: all output halves, nobody dies.", diffLoss:"Out of food: one villager starves every {s}s; when everyone is gone the flame dies and this village is lost.", diffSlot:"Each difficulty keeps its own village.", eatRuleSoft:"Running out of food never starves anyone, but halves all output — shown on screen, never deducted silently.", eatRuleHard:"Long Winter: with no food, one villager starves every {s}s; when all are gone the flame dies.", dilStarve:"Out of food — someone starves in {s}s. Send a farmer now!", loseT:"The flame is out — the Long Winter took it", loseD:"The flame reached generation {g}; {d} starved. The Long Winter waits.", loseRetry:"Rekindle the Long Winter", loseCalm:"Back to Settled",
+    diffAria:"Difficulty", diff_calm:"Settled", diff_calm_s:"Relaxed", diff_lean:"Lean Years", diff_lean_s:"Tense", diff_winter:"Long Winter", diff_winter_s:"Hell", diffGen:"Generation", diffEat:"Food per villager/s", diffFood:"Farm output", diffSoft:"Out of food: all output halves, nobody dies.", diffLoss:"Out of food: one villager starves every {s}s; when everyone is gone the flame dies and this village is lost.", diffSlot:"Each difficulty keeps its own village.", diffRuleSoft:"Out-of-food rule: no deaths", diffRuleHard:"⚠ Villagers can starve · you can lose", eatRuleSoft:"Running out of food never starves anyone, but halves all output — shown on screen, never deducted silently.", eatRuleHard:"Long Winter: with no food, one villager starves every {s}s; when all are gone the flame dies.", dilStarve:"Out of food — someone starves in {s}s. Send a farmer now!", loseT:"The flame is out — the Long Winter took it", loseD:"The flame reached generation {g}; {d} starved. The Long Winter waits.", loseRetry:"Rekindle the Long Winter", loseCalm:"Back to Settled",
     lockOn:"Unlock screen", lockOff:"Lock screen", inboxBtn:"🎁 Claim legacy",
     flame:"Flame", gen:"Gen", genNext:"Next generation in", genNote:"Generations never reset the settlement — buildings and stores stay; legacy bonuses stack forever.",
     jobsT:"Assign Villagers", jobsS:"Tap ＋／－ to reassign — rates update instantly",
@@ -694,7 +702,7 @@ var I18N = {
     guideDoneToast:"Guide complete — the settlement is yours 🔥"
   },
   ja: {
-    diffAria:"難易度", diff_calm:"安住", diff_calm_s:"気楽", diff_lean:"凶作", diff_lean_s:"緊張", diff_winter:"長冬", diff_winter_s:"地獄", diffGen:"一世代", diffEat:"1人毎秒の食糧", diffFood:"耕作の生産率", diffSoft:"食糧切れ：全生産が半分、死者は出ません。", diffLoss:"食糧切れで {s} 秒ごとに1人餓死。全員いなくなると火が消え、この村は負けです。", diffSlot:"難易度ごとに別の村です。", eatRuleSoft:"食糧が尽きても餓死はしませんが、全生産が半分になります。", eatRuleHard:"長冬：食糧が尽きると {s} 秒ごとに1人餓死、全員いなくなると火が消えます。", dilStarve:"食糧切れ — {s} 秒後に餓死者。すぐ耕作へ！", loseT:"火が消えた——長冬に呑まれた", loseD:"火は第 {g} 世代まで届き、{d} 人が餓死しました。", loseRetry:"長冬をもう一度", loseCalm:"安住へ戻る",
+    diffAria:"難易度", diff_calm:"安住", diff_calm_s:"気楽", diff_lean:"凶作", diff_lean_s:"緊張", diff_winter:"長冬", diff_winter_s:"地獄", diffGen:"一世代", diffEat:"1人毎秒の食糧", diffFood:"耕作の生産率", diffSoft:"食糧切れ：全生産が半分、死者は出ません。", diffLoss:"食糧切れで {s} 秒ごとに1人餓死。全員いなくなると火が消え、この村は負けです。", diffSlot:"難易度ごとに別の村です。", diffRuleSoft:"食糧切れのルール：死者なし", diffRuleHard:"⚠ 餓死あり · 負けあり", eatRuleSoft:"食糧が尽きても餓死はしませんが、全生産が半分になります。", eatRuleHard:"長冬：食糧が尽きると {s} 秒ごとに1人餓死、全員いなくなると火が消えます。", dilStarve:"食糧切れ — {s} 秒後に餓死者。すぐ耕作へ！", loseT:"火が消えた——長冬に呑まれた", loseD:"火は第 {g} 世代まで届き、{d} 人が餓死しました。", loseRetry:"長冬をもう一度", loseCalm:"安住へ戻る",
     lockOn:"画面ロック解除", lockOff:"画面をロック", inboxBtn:"🎁 伝承を受け取る",
     flame:"薪火", gen:"世代", genNext:"次の世代まで", genNote:"世代交代で集落はリセットされません——建物も資源も残り、伝承ボーナスは永久に積み上がります。",
     jobsT:"村人の配置", jobsS:"＋／－で即転職、生産率も即変わります",
@@ -745,7 +753,7 @@ var I18N = {
     guideDoneToast:"ガイド完了 — 集落はあなたのもの 🔥"
   },
   ko: {
-    diffAria:"난이도", diff_calm:"안거", diff_calm_s:"느긋", diff_lean:"흉년", diff_lean_s:"긴장", diff_winter:"긴 겨울", diff_winter_s:"지옥", diffGen:"한 세대", diffEat:"1인 초당 식량", diffFood:"경작 생산율", diffSoft:"식량 바닥: 전체 생산 절반, 아무도 죽지 않습니다.", diffLoss:"식량 바닥이면 {s}초마다 1명이 굶어 죽고, 모두 사라지면 불이 꺼져 이 마을은 패배합니다.", diffSlot:"난이도마다 마을이 따로 있습니다.", eatRuleSoft:"식량이 바닥나도 굶어 죽지 않지만 전체 생산이 절반이 됩니다.", eatRuleHard:"긴 겨울: 식량이 없으면 {s}초마다 1명이 굶어 죽고, 모두 사라지면 불이 꺼집니다.", dilStarve:"식량 바닥 — {s}초 뒤 아사자. 바로 경작으로!", loseT:"불이 꺼졌다——긴 겨울이 삼켰다", loseD:"불씨는 {g}세대까지 이어졌고 {d}명이 굶어 죽었습니다.", loseRetry:"긴 겨울 다시", loseCalm:"안거로 돌아가기",
+    diffAria:"난이도", diff_calm:"안거", diff_calm_s:"느긋", diff_lean:"흉년", diff_lean_s:"긴장", diff_winter:"긴 겨울", diff_winter_s:"지옥", diffGen:"한 세대", diffEat:"1인 초당 식량", diffFood:"경작 생산율", diffSoft:"식량 바닥: 전체 생산 절반, 아무도 죽지 않습니다.", diffLoss:"식량 바닥이면 {s}초마다 1명이 굶어 죽고, 모두 사라지면 불이 꺼져 이 마을은 패배합니다.", diffSlot:"난이도마다 마을이 따로 있습니다.", diffRuleSoft:"식량 규칙: 사망 없음", diffRuleHard:"⚠ 굶어 죽음 · 패배 가능", eatRuleSoft:"식량이 바닥나도 굶어 죽지 않지만 전체 생산이 절반이 됩니다.", eatRuleHard:"긴 겨울: 식량이 없으면 {s}초마다 1명이 굶어 죽고, 모두 사라지면 불이 꺼집니다.", dilStarve:"식량 바닥 — {s}초 뒤 아사자. 바로 경작으로!", loseT:"불이 꺼졌다——긴 겨울이 삼켰다", loseD:"불씨는 {g}세대까지 이어졌고 {d}명이 굶어 죽었습니다.", loseRetry:"긴 겨울 다시", loseCalm:"안거로 돌아가기",
     lockOn:"화면 잠금 해제", lockOff:"화면 잠금", inboxBtn:"🎁 전승 받기",
     flame:"불씨", gen:"세대", genNext:"다음 세대까지", genNote:"세대가 바뀌어도 정착지는 초기화되지 않습니다——건물과 자원은 그대로 남고, 전승 보너스는 영구히 쌓입니다.",
     jobsT:"주민 배치", jobsS:"＋／－를 누르면 즉시 전직하고 생산율도 즉시 바뀝니다",
@@ -1679,10 +1687,13 @@ function syncDiffUI(){
   if (n){
     var base = DIFFS.calm;
     var pct = Math.round(DIFF.food * 100);
-    n.innerHTML = "<b>" + T("diff_" + diffId) + "</b> · " + T("diffGen") + " <span class='mono'>" + DIFF.genS + "s</span>" +
+    $("diffStats").innerHTML = "<b>" + T("diff_" + diffId) + "</b> · " + T("diffGen") + " <span class='mono'>" + DIFF.genS + "s</span>" +
       " · " + T("diffEat") + " <span class='mono'>" + DIFF.eat.toFixed(2) + "</span>" +
-      " · " + T("diffFood") + " <span class='mono'>" + pct + "%</span><br>" +
-      (DIFF.starveS ? "<span class='lossline'>" + T("diffLoss").replace("{s}", DIFF.starveS) + "</span>" : T("diffSoft")) +
+      " · " + T("diffFood") + " <span class='mono'>" + pct + "%</span>";
+    /* 規則全文收入 <details>（conv-427 / T7）；長冬之 summary 本身即警示，未展開亦見「會輸」 */
+    $("diffRule").classList.toggle("hard", !!DIFF.starveS);
+    $("diffRuleSum").textContent = DIFF.starveS ? T("diffRuleHard") : T("diffRuleSoft");
+    $("diffRuleTxt").innerHTML = (DIFF.starveS ? "<span class='lossline'>" + T("diffLoss").replace("{s}", DIFF.starveS) + "</span>" : T("diffSoft")) +
       " " + T("diffSlot");
   }
   var en = $("eatNum"); if (en) en.textContent = DIFF.eat.toFixed(2);
