@@ -105,10 +105,10 @@ for (const mode of LIVE ? ["live"] : ["served"]) {
   const geo = await page.evaluate(() => {
     const b = document.getElementById("lockBtn"), r = b.getBoundingClientRect(), s = b.querySelector("svg").getBoundingClientRect();
     const scene = document.getElementById("sceneBox").getBoundingClientRect();
-    return { w: r.width, h: r.height, iw: s.width, ih: s.height, onSurface: document.getElementById("sceneBox").contains(b),
+    return { w: r.width, h: r.height, iw: s.width, ih: s.height, onSurface: document.getElementById("sceneBox").contains(b) || !!b.closest("#dgcHeader[data-game-chrome=header]"),   // on the stage or its shared game-chrome header
       topCorner: r.top - scene.top < 60 && scene.right - r.right < 60 };
   });
-  check("(i) toggle mounted on the game surface, top-right corner", geo.onSurface && geo.topCorner, JSON.stringify(geo));
+  check("(i) toggle mounted on the game surface (or its chrome header), top-right corner", geo.onSurface && geo.topCorner, JSON.stringify(geo));
   check("(i) hit area >= 44px, icon >= 22px", geo.w >= 44 && geo.h >= 44 && geo.iw >= 22 && geo.ih >= 22, JSON.stringify(geo));
 
   await page.click("#titleEnter", { force: true });
@@ -125,11 +125,11 @@ for (const mode of LIVE ? ["live"] : ["served"]) {
   await page.evaluate(() => window.FIREANDHOPE.closeTab());
   await page.waitForTimeout(200);
   const before = await surfaceSnap(page);
-  await page.click('#tabbar button[data-tab="jobs"]');
+  await page.click('#dgcTabs button[data-tab="jobs"]');
   await page.waitForTimeout(250);
   const withTab = await surfaceSnap(page);
   check("(ii) opening a tab does not resize or move the scene", withTab.box === before.box && withTab.cvH === before.cvH, `${before.box}/${before.cvH} -> ${withTab.box}/${withTab.cvH}`);
-  await page.click('#tabbar button[data-tab="jobs"]');
+  await page.click('#dgcTabs button[data-tab="home"]');
   await page.evaluate(() => { document.getElementById("flash").classList.remove("go"); window.FIREANDHOPE.generationTurn(); });
   await page.waitForTimeout(700);
   const afterGen = await surfaceSnap(page), over = await overSurface(page);
@@ -157,7 +157,7 @@ for (const mode of LIVE ? ["live"] : ["served"]) {
   check("(iii) new generation (round start) re-locks after a manual unlock", st.locked && st.icon === "locked", JSON.stringify(st));
 
   // inbox: round end releases; returning re-locks
-  await page.click('#tabbar button[data-tab="ages"]');
+  await page.click('#dgcTabs button[data-tab="ages"]');
   await page.click("#inboxBtn");
   await page.waitForTimeout(200);
   st = await lockState(page);
