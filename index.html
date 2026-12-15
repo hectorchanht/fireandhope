@@ -432,9 +432,9 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 </div>
 
 <!-- ⚙ 設定：所有與玩法無關嘅嘢（語言、兌換碼）住喺呢度，首屏零常駐 -->
-<div class="veil" id="setVeil">
+<div class="veil" id="setVeil" role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="sheet setSheet">
-    <h3>⚙ <span data-t="setT">設定</span></h3>
+    <h3 id="setH">⚙ <span data-t="setT">設定</span></h3>
     <div class="setRow">
       <span class="setLab" data-t="setLang">語言</span>
       <div class="langseg" role="group" aria-label="Language / 語言">
@@ -449,9 +449,9 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 </div>
 
 <!-- 離線收益 -->
-<div class="veil" id="offVeil">
+<div class="veil" id="offVeil" role="dialog" aria-modal="true" aria-labelledby="offH">
   <div class="sheet">
-    <h3>🌅 <span data-t="offT">你離開期間</span></h3>
+    <h3 id="offH">🌅 <span data-t="offT">你離開期間</span></h3>
     <p><span data-t="offAway">聚落喺你唔喺度嗰陣繼續生活咗</span> <span class="mono" id="offDur" style="font-weight:700;color:var(--ink)"></span>。<span data-t="offRule">離線產出按即時產率 × 50% 計，逐項如下——冇多冇少。</span></p>
     <div class="gainrow" id="offGains"></div>
     <p id="offGen" style="color:var(--flame);font-weight:700"></p>
@@ -460,7 +460,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 </div>
 
 <!-- 長冬：火熄（真輸，回合完先出） -->
-<div class="veil" id="loseVeil" role="alertdialog" aria-labelledby="loseT">
+<div class="veil" id="loseVeil" role="alertdialog" aria-modal="true" aria-labelledby="loseT">
   <div class="sheet">
     <h3 id="loseT">🕯 <span data-t="loseT">火熄——長冬吞咗薪火</span></h3>
     <p id="loseD"></p>
@@ -472,9 +472,9 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 </div>
 
 <!-- 世代傳承抉擇 -->
-<div class="veil" id="genVeil">
+<div class="veil" id="genVeil" role="dialog" aria-modal="true" aria-labelledby="genH">
   <div class="sheet">
-    <h3>🕯 <span data-t="pickT">世代交替——揀一樣傳落去</span></h3>
+    <h3 id="genH">🕯 <span data-t="pickT">世代交替——揀一樣傳落去</span></h3>
     <p data-t="pickD">老人退落嚟，新一代接火。以下加成永久生效、永不倒退，聚落一切保留。</p>
     <div id="pickRitual" hidden>
       <div class="fp" aria-hidden="true"><span class="fig">🧓</span><span class="track"><span class="flameDot">🔥</span></span><span class="fig">🧒</span></div>
@@ -485,7 +485,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 </div>
 
 <!-- 標題畫面：火種傳遞動畫 -->
-<div class="veil on" id="titleVeil">
+<div class="veil on" id="titleVeil" role="dialog" aria-modal="true" aria-label="玉降薪火">
   <div class="sheet tsheet">
     <div style="font-size:15px;letter-spacing:.5em;color:#e0aa4e" class="pix">YU JIANG · XIN HUO</div>
     <div class="ttl"><span>玉</span><span>降</span><span>薪</span><span>火</span></div>
@@ -517,7 +517,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 </div>
 
 <!-- 獎勵儀式：里程碑／世代交替逐項彈出 -->
-<div class="veil" id="cerVeil">
+<div class="veil" id="cerVeil" role="dialog" aria-modal="true" aria-labelledby="cerTitle">
   <div class="sheet cerSheet">
     <div class="fp small" aria-hidden="true"><span class="fig">🧓</span><span class="track"><span class="flameDot">🔥</span></span><span class="fig">🧒</span></div>
     <h3 id="cerTitle">🕯</h3>
@@ -2074,5 +2074,24 @@ setTimeout(mount,600);setTimeout(mount,1800);
 </script>
 <!-- /DAWN TESTER UNLOCK -->
 
+<script>
+/* 浮層 = modal（WAI-ARIA dialog pattern）：任一 .veil.on 時，veil 以外之 body 子元素全部 inert——
+   背後之遊戲畫面不可聚焦、不可點、AT 不讀（design-lint T11：標題畫面蓋住遊戲屬設計，非重疊）。
+   唯一 owner：MutationObserver 睇 veil 之 class，毋須每處開關各自設定；後注入之共用 chrome 亦跟。 */
+(function(){
+  function syncInert(){
+    var open = !!document.querySelector(".veil.on");
+    for (var i = 0; i < document.body.children.length; i++){
+      var el = document.body.children[i];
+      if (el.classList.contains("veil") || /^(SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName)) continue;
+      if (open) el.setAttribute("inert", ""); else el.removeAttribute("inert");
+    }
+  }
+  var mo = new MutationObserver(syncInert);
+  document.querySelectorAll(".veil").forEach(function(v){ mo.observe(v, { attributes: true, attributeFilter: ["class"] }); });
+  mo.observe(document.body, { childList: true });
+  syncInert();
+})();
+</script>
 </body>
 </html>
