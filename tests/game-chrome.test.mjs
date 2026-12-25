@@ -129,8 +129,8 @@ try {
   check("inheritance inbox badge sits on the 紀年 tab", badge);
   // language switch relabels the lib tabs and keeps the badge
   await page.evaluate(() => { document.querySelector('.langseg button[data-lang="en"]').click(); });
-  const en = await page.evaluate(() => ({ t: document.querySelector('#dgcTabs [data-tab="jobs"]').textContent, b: !!document.querySelector('#dgcTabs [data-tab="ages"] #inboxBadge') }));
-  check("language switch relabels the tabs, badge survives", /Crew/.test(en.t) && en.b, JSON.stringify(en));
+  const en = await page.evaluate(() => ({ t: document.querySelector('#dgcTabs [data-tab="jobs"]').getAttribute("aria-label"), b: !!document.querySelector('#dgcTabs [data-tab="ages"] #inboxBadge') }));
+  check("language switch relabels the tabs (glyph face, words in aria-label), badge survives", /Crew/.test(en.t) && en.b, JSON.stringify(en));
   check("no page errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 } finally {

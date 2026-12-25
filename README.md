@@ -10,3 +10,14 @@ Live site files for https://fireandhope.dawnstudio.app/ — this repo is the dep
 
 Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
 Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+
+## Icon law (conv-1771, design-lint T33-T35)
+
+The village, crew, build and ages surfaces show **icon + number only**. Words live in the `aria-label` and in the detail sheet
+(`#infoVeil`): tap a glyph, the status strip, or the info button. A new sign goes into the shared
+[Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js) first, then into `GLYPH_FALL` in `index.html`
+(id -> emoji, used only when the lib is blocked or an old cached copy lacks the id). Raise `?v=` with the lib version: its cache lasts 4 h.
+The title screen, ceremonies, settings and the detail sheet still use words.
+
+Tests: `cd tests && npm ci && npm test` (`npm run test:live` for the deployed game). `icon-law.test.mjs` opens every village
+surface in zh / en / ja / ko at 320x640 in nine game states and fails on any word, cut text, unnamed button or blank glyph.

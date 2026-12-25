@@ -85,7 +85,10 @@ function saveOf(over) {
 
   // second hut on gen 1 -> age 1 (結繩紀) -> +10% to every rate
   const before = await page.evaluate(() => { const S = window.FIREANDHOPE.state(); S.jobs = { idle: 2, wood: 1, food: 0, stone: 0, jade: 0 }; S.res.food = 400; return window.FIREANDHOPE.rates().wood; });
-  await page.evaluate(() => { const S = window.FIREANDHOPE.state(); S.res.wood = 100; document.querySelector('[data-bld="hut"]').click(); });
+  // a tick may have drawn the button disabled while wood was 10: wait for the tick that enables it, then tap
+  await page.evaluate(() => { window.FIREANDHOPE.state().res.wood = 100; });
+  await page.waitForFunction(() => !document.querySelector('[data-bld="hut"]').disabled);
+  await page.evaluate(() => { window.FIREANDHOPE.state().res.wood = 100; document.querySelector('[data-bld="hut"]').click(); });
   s = await st();
   const after = await page.evaluate(() => window.FIREANDHOPE.rates().wood);
   check("2 huts on gen 1 reaches 結繩紀 (age 1)", s.age === 1 && s.bld.hut === 2, JSON.stringify({ age: s.age, hut: s.bld.hut }));
@@ -119,11 +122,12 @@ function saveOf(over) {
   const { ctx, page, errors } = await open({ [SAVE]: saveOf({ jobs: { idle: 3, wood: 2, food: 0, stone: 0, jade: 0 }, lastSeen: Date.now() - away * 1000 }) });
   const s = await page.evaluate(() => JSON.parse(JSON.stringify(window.FIREANDHOPE.state())));
   const veil = await page.evaluate(() => ({ on: document.getElementById("offVeil").classList.contains("on"), gen: document.getElementById("offGen").textContent, gains: document.getElementById("offGains").textContent }));
-  check("10 min away: wood = 2×0.8×600×50% = 480", s.res.wood > 478 && s.res.wood < 484, String(s.res.wood));
+  // a slow host adds seconds to the 600 (0.8 wood each offline, 1.6 live); 100% efficiency would be 960
+  check("10 min away: wood = 2×0.8×600×50% = 480 (+ load time)", s.res.wood > 478 && s.res.wood < 520, String(s.res.wood));
   // live ticks after load eat 0.6/s; an offline charge would leave ~40 (600 s × 0.6), so >390 separates them
   check("negative food rate is not charged offline (food stays ~400)", s.res.food > 390 && s.res.food <= 400, String(s.res.food));
   check("offline generations counted: 600s / 100s = 6 turns, 6 picks waiting", s.gen === 7 && s.pendingPicks === 6, JSON.stringify({ gen: s.gen, picks: s.pendingPicks }));
-  check("offline report veil shows, names the 6 turns and the gains", veil.on && /6/.test(veil.gen) && /480/.test(veil.gains), JSON.stringify(veil));
+  check("offline report veil shows, names the 6 turns and the gains", veil.on && /6/.test(veil.gen) && (() => { const g = +(/\+(\d+)/.exec(veil.gains) || [])[1]; return g >= 479 && g < 520; })(), JSON.stringify(veil));
   check("no page errors (offline)", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }

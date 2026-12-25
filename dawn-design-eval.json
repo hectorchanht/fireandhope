@@ -1,0 +1,36 @@
+{
+  "surfaces": [
+    {
+      "surface": "index.html",
+      "primaryAction": {
+        "label": "接火入村",
+        "selector": "#titleEnter"
+      },
+      "automated": [
+        {
+          "step": "send the first villager",
+          "by": "the crew sheet opens by itself on a new save and the woodcutter's + pulses"
+        },
+        {
+          "step": "collect resources",
+          "by": "tick() adds the computed rates; offline time is credited on return"
+        },
+        {
+          "step": "notice a food or housing problem",
+          "by": "the status strip shows the state and one button that goes to the fix"
+        },
+        {
+          "step": "save the village",
+          "by": "every 5 s, on hide and on unload"
+        }
+      ],
+      "userEffort": [
+        "1 tap to enter the village",
+        "1 tap to assign or recall a villager",
+        "1 tap to build, price at the end of the row",
+        "1 tap on any glyph to read what it means"
+      ],
+      "evaluated": "2026-12-25"
+    }
+  ]
+}

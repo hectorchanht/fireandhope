@@ -68,7 +68,7 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
   check("(iv) 長冬 food rate for the same village is lower (numbers actually used)", winterFood < calmFood - 0.3, `calm ${calmFood.toFixed(3)} winter ${winterFood.toFixed(3)}`);
   const ui = await page.evaluate(() => ({ note: document.getElementById("diffNote").textContent, eat: document.getElementById("eatNum").textContent,
     checked: document.querySelector('#diffSeg button[aria-checked="true"]').dataset.diff, saved: localStorage.getItem("yu-jiang-xin-huo-diff") }));
-  check("(iv) the title prints the tier's numbers + the loss rule; choice remembered", /60s/.test(ui.note) && /火熄/.test(ui.note) && ui.eat === "0.20" && ui.checked === "winter" && ui.saved === "winter", JSON.stringify(ui));
+  check("(iv) the title prints the tier's numbers + the loss rule; choice remembered", /60s/.test(ui.note) && /火熄/.test(ui.note) && ui.eat === "−0.20/s" && ui.checked === "winter" && ui.saved === "winter", JSON.stringify(ui));
   // design-lint T7 (conv-427): the rule prose sits in a closed <details>, only the stat line + a short warning summary stand on the surface
   const t7 = await page.evaluate(() => { const d = document.getElementById("diffRule"), sum = document.getElementById("diffRuleSum");
     return { tag: d && d.tagName, open: d && d.open, sum: sum && sum.textContent, sumVis: !!(sum && sum.getClientRects().length), inside: !!(d && d.contains(document.querySelector("#diffNote .lossline"))), stats: document.getElementById("diffStats").textContent }; });
@@ -103,8 +103,8 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
   // starving: dilemma names the countdown, then a villager dies
   await page.evaluate(() => { const S = window.FIREANDHOPE.state(); S.res.food = 0; S.jobs = { idle: 1, wood: 1, food: 0, stone: 0, jade: 0 }; S.starveT = 0; });
   await page.waitForTimeout(600);
-  const dil = await page.evaluate(() => ({ hidden: document.getElementById("dilemmaBar").hidden, txt: document.getElementById("dilTxt").textContent }));
-  check("(iv) 長冬 starving: status strip warns with a countdown (off the scene)", !dil.hidden && /餓死/.test(dil.txt) && /\d+ 秒/.test(dil.txt), JSON.stringify(dil));
+  const dil = await page.evaluate(() => ({ hidden: document.getElementById("dilemmaBar").hidden, txt: document.getElementById("dilTxt").getAttribute("aria-label"), face: document.getElementById("dilTxt").textContent }));
+  check("(iv) 長冬 starving: status strip warns with a countdown (off the scene)", !dil.hidden && /餓死/.test(dil.txt) && /\d+ 秒/.test(dil.txt) && /\d+s/.test(dil.face), JSON.stringify(dil));
   await page.evaluate(() => { window.FIREANDHOPE.state().starveT = 11.95; });
   await page.waitForTimeout(600);
   const after1 = await page.evaluate(() => ({ j: window.FIREANDHOPE.state().jobs, starved: window.FIREANDHOPE.state().starved }));
