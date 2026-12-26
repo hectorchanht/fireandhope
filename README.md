@@ -19,5 +19,11 @@ The village, crew, build and ages surfaces show **icon + number only**. Words li
 (id -> emoji, used only when the lib is blocked or an old cached copy lacks the id). Raise `?v=` with the lib version: its cache lasts 4 h.
 The title screen, ceremonies, settings and the detail sheet still use words.
 
+## Buttons (conv-676, design-lint T36)
+
+The `.btn` block near the top of the stylesheet in `index.html` is the one place that paints a button. A button wears `btn` plus one
+variant (`btn-primary`, `btn-jade`, `btn-quiet`, `btn-choice`, `btn-danger`, `btn-outline`, `btn-gold`, `btn-hud`, `btn-icon`, `btn-row`);
+its own class or id only sizes and places it. `buttons.test.mjs` fails on any other rule that paints one.
+
 Tests: `cd tests && npm ci && npm test` (`npm run test:live` for the deployed game). `icon-law.test.mjs` opens every village
 surface in zh / en / ja / ko at 320x640 in nine game states and fails on any word, cut text, unnamed button or blank glyph.
