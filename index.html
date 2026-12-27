@@ -572,7 +572,7 @@ button[data-gl]{display:inline-grid;place-items:center}
 </div>
 
 <!-- 世代傳承抉擇 -->
-<div class="veil" id="genVeil" role="dialog" aria-modal="true" aria-labelledby="genH">
+<div class="veil" id="genVeil" data-must-answer="pick one legacy; leaving would reroll the choices" role="dialog" aria-modal="true" aria-labelledby="genH">
   <div class="sheet">
     <h3 id="genH">🕯 <span data-t="pickT">世代交替——揀一樣傳落去</span></h3>
     <p data-t="pickD">老人退落嚟，新一代接火。以下加成永久生效、永不倒退，聚落一切保留。</p>
@@ -585,7 +585,7 @@ button[data-gl]{display:inline-grid;place-items:center}
 </div>
 
 <!-- 標題畫面：火種傳遞動畫 -->
-<div class="veil on" id="titleVeil" role="dialog" aria-modal="true" aria-label="玉降薪火">
+<div class="veil on" id="titleVeil" data-must-answer="start screen: the round begins with its button" role="dialog" aria-modal="true" aria-label="玉降薪火">
   <!-- 入村掣要喺首屏（design-lint E1）：難度 → 入村 → 禮包，禮包唔可以推佢落去 -->
   <div class="sheet tsheet">
     <div style="font-size:15px;letter-spacing:.5em;color:#e0aa4e" class="pix">YU JIANG · XIN HUO</div>
@@ -1709,12 +1709,14 @@ function nextCeremony(){
   };
 }
 $("cerSkip").addEventListener("click", function(){ if (window._cerFinish) window._cerFinish(); beep(500,0.05,"sine",0.03); });
-$("cerDone").addEventListener("click", function(){
+function closeCeremony(){
+  cerTimers.forEach(clearTimeout); cerTimers = [];   /* 未播完就離開：餘下逐項唔再響、唔再閃 */
   $("cerVeil").classList.remove("on"); cerActive = false;
   var cb = cerDoneCb; cerDoneCb = null;
   if (cb) cb();
   setTimeout(nextCeremony, 250);
-});
+}
+$("cerDone").addEventListener("click", closeCeremony);
 function genCeremonyItems(){
   var items = [
     { ic:"🕯", label:T("cer_gen"), d:T("cer_gen_d"), value:S.gen, suffix:"", sort:1 },
@@ -1968,10 +1970,11 @@ $("dilBtn").addEventListener("click", function(){
 $("guideSkip").addEventListener("click", function(){ S.guideDone = true; save(); render(); beep(500, 0.05, "sine", 0.03); });
 $("ftueSkip").addEventListener("click", function(){ S.ftueDone = true; S.guideDone = true; save(); render(); beep(500, 0.05, "sine", 0.03); });
 $("pickRitual").addEventListener("click", revealPicks);
-$("offOk").addEventListener("click", function(){
+function closeOff(){
   $("offVeil").classList.remove("on");
   syncInbox();   /* 離線世代嘅抉擇入收件匣，唔即彈 */
-});
+}
+$("offOk").addEventListener("click", closeOff);
 /* 冇重置機制：文明只向前——存檔清除唔係遊戲功能，唔放上遊戲畫面。 */
 
 /* 標題畫面：接火入村 */
@@ -2134,13 +2137,26 @@ function closeInfo(){
 }
 document.addEventListener("click", function(e){ var b = e.target.closest("[data-info]"); if (b){ openInfo(b.getAttribute("data-info")); beep(500, 0.05, "sine", 0.03); } });
 $("infoClose").addEventListener("click", closeInfo);
-$("infoVeil").addEventListener("click", function(e){ if (e.target === this) closeInfo(); });
 document.addEventListener("keydown", function(e){ if (e.key === "Escape" && $("infoVeil").classList.contains("on")) closeInfo(); });
 
 /* ---------- ⚙ 設定：語言、兌換碼；兌換結果只出 toast，唔准常駐一行 ---------- */
 $("gearBtn").addEventListener("click", function(){ $("setVeil").classList.add("on"); beep(500, 0.05, "sine", 0.03); });
-$("setClose").addEventListener("click", function(){ $("setVeil").classList.remove("on"); });
-$("setVeil").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
+function closeSet(){ $("setVeil").classList.remove("on"); }
+$("setClose").addEventListener("click", closeSet);
+
+/* ---------- 浮層撳外面即關（conv-679）：一個 handler 管晒，行返各自關閉掣嗰個 function。
+   撳落同放手都要喺 veil 本身：由卡內拖出去（或相反）瀏覽器會將 click 派去 veil，唔算撳外面。
+   一定要答嘅（標題、揀傳承、火熄）唔喺表內：data-must-answer／alertdialog。 ---------- */
+var OVERLAY_CLOSE = { infoVeil: closeInfo, setVeil: closeSet, offVeil: closeOff, cerVeil: closeCeremony };
+(function(){
+  var down = null, up = null;
+  document.addEventListener("pointerdown", function(e){ down = e.target; up = null; }, true);
+  document.addEventListener("pointerup", function(e){ up = e.target; }, true);
+  document.addEventListener("click", function(e){
+    var id = e.target.id, outside = e.target === down && e.target === up; down = up = null;
+    if (outside && OVERLAY_CLOSE.hasOwnProperty(id)) OVERLAY_CLOSE[id]();
+  }, true);
+})();
 try{
   new MutationObserver(function(){
     var m = document.getElementById("dawnRedeemMsg");
