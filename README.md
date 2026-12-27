@@ -1,29 +1,31 @@
-# Fire and Hope
+# 薪火 Fire and Hope
 
-**JadeFall series (玉降系列)** — Fire and Hope is one entry in the JadeFall series (series name first, game name after: `JadeFall 系列 — 薪火 Fire and Hope`). Shared canon, core monsters/elements, art bible and pixel-fx live at series level, not in this repo.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-Live site files for https://fireandhope.dawnstudio.app/ — this repo is the deploy source.
+**JadeFall 系列（玉降系列）**：Fire and Hope 是 JadeFall 系列其中一作（系列名在前，遊戲名在後：`JadeFall 系列 — 薪火 Fire and Hope`）。共用的 canon、核心怪物／元素、art bible 及 pixel-fx 均放在系列層面，不在本 repo。
 
-**Pipeline (since 2026-11-30, G1):** Cloudflare Pages is git-connected to this repo; every push to `main` auto-deploys. To ship a new build: export the artifact, write the files into the local dist mirror, then push with
+https://fireandhope.dawnstudio.app/ 的線上網站檔案；本 repo 即部署來源。
+
+**Pipeline（自 2026-11-30 起，G1）：** Cloudflare Pages 已與本 repo 作 git 連接；每次 push 到 `main` 都會自動部署。要推出新 build：匯出 artifact，把檔案寫入本機 dist mirror，然後以此指令 push：
 
     ~/workspace/venvs/deploy/bin/python ~/workspace/game-sites/gh-push-dist.py fireandhope <dist-dir> "<message>"
 
-Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
-Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+切勿 direct-upload 此 project（git-connected project 會拒絕 pages-deploy-dir.py）。
+Baseline commit = 2026-11-30 線上網站的 byte-identical snapshot。
 
-## Icon law (conv-1771, design-lint T33-T35)
+## Icon 守則（conv-1771，design-lint T33-T35）
 
-The village, crew, build and ages surfaces show **icon + number only**. Words live in the `aria-label` and in the detail sheet
-(`#infoVeil`): tap a glyph, the status strip, or the info button. A new sign goes into the shared
-[Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js) first, then into `GLYPH_FALL` in `index.html`
-(id -> emoji, used only when the lib is blocked or an old cached copy lacks the id). Raise `?v=` with the lib version: its cache lasts 4 h.
-The title screen, ceremonies, settings and the detail sheet still use words.
+村莊、隊伍、建造及時代各介面只顯示 **icon + 數字**。文字放在 `aria-label` 及詳情面板
+（`#infoVeil`）：點按圖示、狀態列或資訊按鈕即可開啟。新圖示須先加入共用的
+[Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js)，再加入 `index.html` 的 `GLYPH_FALL`
+（id -> emoji，只在 lib 被封鎖，或舊 cache 版本缺少該 id 時使用）。Lib 版本更新時須一併提高 `?v=`：其 cache 維持 4 小時。
+標題畫面、儀式、設定及詳情面板仍使用文字。
 
-## Buttons (conv-676, design-lint T36)
+## 按鈕（conv-676，design-lint T36）
 
-The `.btn` block near the top of the stylesheet in `index.html` is the one place that paints a button. A button wears `btn` plus one
-variant (`btn-primary`, `btn-jade`, `btn-quiet`, `btn-choice`, `btn-danger`, `btn-outline`, `btn-gold`, `btn-hud`, `btn-icon`, `btn-row`);
-its own class or id only sizes and places it. `buttons.test.mjs` fails on any other rule that paints one.
+`index.html` stylesheet 近頂部的 `.btn` 區塊，是唯一為按鈕上色的地方。每個按鈕使用 `btn` 加一個
+variant（`btn-primary`、`btn-jade`、`btn-quiet`、`btn-choice`、`btn-danger`、`btn-outline`、`btn-gold`、`btn-hud`、`btn-icon`、`btn-row`）；
+按鈕自己的 class 或 id 只決定大小及位置。若有其他規則為按鈕上色，`buttons.test.mjs` 即告失敗。
 
-Tests: `cd tests && npm ci && npm test` (`npm run test:live` for the deployed game). `icon-law.test.mjs` opens every village
-surface in zh / en / ja / ko at 320x640 in nine game states and fails on any word, cut text, unnamed button or blank glyph.
+測試：`cd tests && npm ci && npm test`（已部署的遊戲用 `npm run test:live`）。`icon-law.test.mjs` 會以 320x640、
+zh / en / ja / ko 四種語言，在九種遊戲狀態下開啟每個村莊介面；遇到任何文字、被截斷的文字、未命名的按鈕或空白圖示即告失敗。
