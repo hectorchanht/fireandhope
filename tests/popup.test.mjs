@@ -6,35 +6,9 @@
 //   node tests/popup.test.mjs           local static server on the repo
 //   node tests/popup.test.mjs --live    https://fireandhope.dawnstudio.app/
 //   SHOTS=<dir>                         also saves a 320px screenshot of each open popup
-import { chromium } from "playwright";
-import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
-import { join, dirname, extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { base, browser, check, SAVE, finish } from "./helpers/game.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LIVE = process.argv.includes("--live");
-let failed = 0, passed = 0;
-function check(name, ok, detail = "") {
-  if (ok) { passed++; console.log("  ok   " + name); }
-  else { failed++; console.log("  FAIL " + name + (detail ? " — " + detail : "")); }
-}
-
-let base, server;
-if (LIVE) base = "https://fireandhope.dawnstudio.app/";
-else {
-  const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-  server = createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
-    const f = join(ROOT, p);
-    if (!f.startsWith(ROOT) || !existsSync(f)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": types[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
-  }).listen(0);
-  base = `http://127.0.0.1:${server.address().port}/`;
-}
-
-const browser = await chromium.launch();
-const SAVE = "yu-jiang-xin-huo-save-v1";
 const errors = [];
 async function open(viewport, save) {
   const ctx = await browser.newContext({ viewport });
@@ -138,6 +112,4 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 900 
 }
 check("no page errors", errors.length === 0, errors.join(" | "));
 
-await browser.close(); if (server) server.close();
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+await finish();

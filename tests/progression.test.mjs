@@ -13,59 +13,8 @@
 //
 //   node tests/progression.test.mjs           local static server on the repo
 //   node tests/progression.test.mjs --live    https://fireandhope.dawnstudio.app/
-import { chromium } from "playwright";
-import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
-import { join, dirname, extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { check, knownBug, near, ready, open, saveOf, SAVE, DIFF, LANG, state, set, click, jobs, res, finish } from "./helpers/game.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LIVE = process.argv.includes("--live");
-let failed = 0, passed = 0, bugs = 0;
-function check(name, ok, detail = "") {
-  if (ok) { passed++; console.log("  ok   " + name); }
-  else { failed++; console.log("  FAIL " + name + (detail ? " — " + detail : "")); }
-}
-function knownBug(name, ok, detail = "") {
-  if (ok) { failed++; console.log("  FAIL " + name + " — fixed: turn this knownBug() into check()"); }
-  else { bugs++; console.log("  BUG  " + name + (detail ? " — " + detail : "")); }
-}
-const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
-
-let base, server;
-if (LIVE) base = "https://fireandhope.dawnstudio.app/";
-else {
-  const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-  server = createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
-    const f = join(ROOT, p);
-    if (!f.startsWith(ROOT) || !existsSync(f)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": types[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
-  }).listen(0);
-  base = `http://127.0.0.1:${server.address().port}/`;
-}
-
-const SAVE = "yu-jiang-xin-huo-save-v1", DIFF = "yu-jiang-xin-huo-diff", LANG = "yu-jiang-xin-huo-lang";
-const browser = await chromium.launch();
-async function ready(page) { await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.difficulty); }
-async function open(seed = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const kv = { [LANG]: "zh", ...seed };
-  await ctx.addInitScript((kv) => { if (!sessionStorage.getItem("seeded")) { for (const k in kv) localStorage.setItem(k, kv[k]); sessionStorage.setItem("seeded", "1"); } }, kv);
-  const page = await ctx.newPage(); const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  await page.goto(base, { waitUntil: "load" });
-  await ready(page);
-  return { ctx, page, errors };
-}
-function saveOf(over) {
-  return JSON.stringify({ v: 1, res: { wood: 0, food: 400, stone: 0, jade: 0 }, jobs: { idle: 3, wood: 0, food: 0, stone: 0, jade: 0 },
-    bld: { hut: 0, lumber: 0, farm: 0, quarry: 0, store: 0, jadework: 0 }, gen: 1, genTime: 0, age: 0, legacies: [], pendingPicks: 0,
-    ftueDone: true, guideStep: 4, guideDone: true, totalBuilt: 0, lastSeen: Date.now(), starveT: 0, starved: 0, lost: false, ...over });
-}
-const state = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.FIREANDHOPE.state())));
-const set = (page, over) => page.evaluate((o) => { Object.assign(window.FIREANDHOPE.state(), o); }, over);
-const click = (page, sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
 const veilOn = (page, id) => page.waitForFunction((id) => document.getElementById(id).classList.contains("on"), id, { timeout: 8000 });
 
 // --- inheritance: generation -> inbox -> ceremony -> pick -> applied -> saved
@@ -255,7 +204,4 @@ const veilOn = (page, id) => page.waitForFunction((id) => document.getElementByI
   await ctx.close();
 }
 
-await browser.close();
-if (server) server.close();
-console.log(`\n${passed} passed, ${failed} failed, ${bugs} known bugs`);
-process.exit(failed ? 1 : 0);
+await finish();

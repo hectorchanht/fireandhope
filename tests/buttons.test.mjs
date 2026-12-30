@@ -4,34 +4,12 @@
 //   (iii) at 320×640, in light and dark, every visible button on every surface shows a fill, border, shadow or icon
 //
 //   node tests/buttons.test.mjs [--live] [--shots=DIR]
-import { chromium } from "playwright";
-import { createServer } from "node:http";
-import { readFileSync, existsSync, mkdirSync } from "node:fs";
-import { join, dirname, extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, LIVE, base, browser, check, finish } from "./helpers/game.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LIVE = process.argv.includes("--live");
 const SHOTS = (process.argv.find((a) => a.startsWith("--shots=")) || "").slice(8);
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-let failed = 0, passed = 0;
-function check(name, ok, detail = "") {
-  if (ok) { passed++; console.log("  ok   " + name); }
-  else { failed++; console.log("  FAIL " + name + (detail ? " — " + detail : "")); }
-}
-
-let base, server;
-if (LIVE) base = "https://fireandhope.dawnstudio.app/";
-else {
-  const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-  server = createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
-    const f = join(ROOT, p);
-    if (!f.startsWith(ROOT) || !existsSync(f)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": types[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
-  }).listen(0);
-  base = `http://127.0.0.1:${server.address().port}/`;
-}
 
 // ---- (i) + (ii) the stylesheet
 const html = LIVE ? await (await fetch(base, { cache: "no-store" })).text() : readFileSync(join(ROOT, "index.html"), "utf8");
@@ -85,7 +63,6 @@ const weak = () => {
       || s.boxShadow !== "none" || /underline/.test(s.textDecorationLine) || e.querySelector("svg, .gfall, [data-gl]") || e.matches("[data-gl]"));
   }).map((e) => (e.id || e.className) + "「" + e.textContent.trim().slice(0, 16) + "」") };
 };
-const browser = await chromium.launch();
 await Promise.all(["light", "dark"].map(async (colorScheme) => {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: "reduce", colorScheme });
   const page = await ctx.newPage(); const errors = [];
@@ -103,7 +80,4 @@ await Promise.all(["light", "dark"].map(async (colorScheme) => {
   check(`${colorScheme}: no page errors`, !errors.length, errors.join(" | "));
   await ctx.close();
 }));
-await browser.close();
-if (server) server.close();
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+await finish();

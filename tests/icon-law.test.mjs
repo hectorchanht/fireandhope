@@ -7,37 +7,14 @@
 //   (v)   jade is the lib ring, never a diamond; the build button sits at the end of its row, after the price
 //
 //   node tests/icon-law.test.mjs [--live] [--shots=DIR]
-import { chromium } from "playwright";
-import { createServer } from "node:http";
-import { readFileSync, existsSync, mkdirSync } from "node:fs";
-import { join, dirname, extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, LIVE, base, browser, check, finish } from "./helpers/game.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LIVE = process.argv.includes("--live");
 const SHOTS = (process.argv.find((a) => a.startsWith("--shots=")) || "").slice(8);
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const GLYPH_URL = /dawnstudio\.app\/lib\/dawn-glyph\/v1\/dawn-glyph\.js/;
-let failed = 0, passed = 0;
-function check(name, ok, detail = "") {
-  if (ok) { passed++; console.log("  ok   " + name); }
-  else { failed++; console.log("  FAIL " + name + (detail ? " — " + detail : "")); }
-}
 
-let base, server;
-if (LIVE) base = "https://fireandhope.dawnstudio.app/";
-else {
-  const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-  server = createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
-    const f = join(ROOT, p);
-    if (!f.startsWith(ROOT) || !existsSync(f)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": types[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
-  }).listen(0);
-  base = `http://127.0.0.1:${server.address().port}/`;
-}
-
-const browser = await chromium.launch();
 async function open(lang, { block = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
   await ctx.addInitScript((l) => localStorage.setItem("yu-jiang-xin-huo-lang", l), lang);
@@ -159,7 +136,4 @@ await Promise.all([
   details("zh", [["jobs", "jobs", /每名村民每秒食 0\.12/], ["jobs", "ftue", /伐木/], ["jobs", "job:jade", /玉工坊/], ["jobs", "dil", /減半/], ["build", "build", /價錢/], ["build", "bld:store", /全部資源上限 \+800/], ["ages", "ages", /離線/], ["ages", "age:2", /人口 10/], ["ages", "legacy", /未有傳承/]]),
   details("en", [["jobs", "jobs", /Woodcutter/], ["build", "bld:hut", /Housing \+3/], ["ages", "age:1", /Cord-Knot Age/]]),
 ]);
-await browser.close();
-if (server) server.close();
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+await finish();
