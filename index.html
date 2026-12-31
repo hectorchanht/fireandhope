@@ -366,6 +366,11 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 .hp.r-wood i{color:#e0aa4e}.hp.r-food i{color:#b9cf5e}.hp.r-stone i{color:#aeb9c4}.hp.r-jade i{color:#4cc79a}.hp.flame i{color:#ff8a3d}.hp.kind i{color:#e0aa4e}
 #gearBtn{display:grid;place-items:center}
 .dgc-tab .dg,.tabbar .dg{margin:0 auto}
+/* 新手第一步：分工 tab 上嘅燈點（分頁開咗就收，由發光嗰個 ＋ 接手） */
+.ftue-tab{position:relative}
+.ftue-tab .dg{color:var(--flame)}
+.ftue-tab:not([aria-current=page]):not(.on)::after{content:"";position:absolute;top:7px;left:calc(50% + 13px);width:12px;height:12px;border-radius:50%;background:var(--flame);animation:ftueDot 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){ .ftue-tab::after{animation:none!important} }
 [data-gl]:not(button){display:inline-flex;font-style:normal}
 button[data-gl]{display:inline-grid;place-items:center}
 .secbar{display:flex;align-items:center;gap:6px;margin-bottom:6px;position:relative}
@@ -1333,6 +1338,9 @@ function syncFtueHint(){
   if (!el) return;
   el.hidden = !ftueActive();
   setHTML("ftueTxt", gl("person", 24) + "→" + gl("axe", 24) + "<span class='plusKey'>＋</span>");
+  /* 畫面第一法：新玩家入村先見條村，分頁唔會自己開；第一步由分工 tab 上嘅燈點指路 */
+  var tab = document.querySelector('[data-tab="jobs"]');
+  if (tab){ tab.classList.toggle("ftue-tab", !el.hidden); if (el.hidden) tab.removeAttribute("aria-describedby"); else tab.setAttribute("aria-describedby", "ftueTxt"); }
 }
 
 /* 每人產率：同 computeRates() 同一組乘數（連難度耕作率），印出 = 計出 */
@@ -2240,7 +2248,6 @@ window.__fhScene = function(){
   syncDiffUI();
   render();
   if (S.lost) fireOut();
-  if (ftueActive()) openTab("jobs");
   (function loop(t){ drawScene(t || 0); requestAnimationFrame(loop); })(0);
 })();
 </script>

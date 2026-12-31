@@ -24,6 +24,16 @@ const BREAKS = {
     ["canvas does not follow its box", "if (cv.height !== h) cv.height = h;", ""],
     ["age bonus misprinted", "value:Math.round((a.bonus||0)*100)", "value:Math.round((a.bonus||0)*10)"],
   ],
+  "screen-first": [
+    ["a panel opens by itself for a new player", "(function loop(t){ drawScene", "if (ftueActive()) openTab('jobs'); (function loop(t){ drawScene"],
+    ["no nudge on the jobs tab", 'tab.classList.toggle("ftue-tab", !el.hidden)', 'tab.classList.toggle("ftue-tab", false)'],
+    ["scene shrinks", "canvas#cv{position:absolute;inset:0;width:100%;height:100%}", "canvas#cv{position:absolute;left:0;right:0;bottom:0;width:100%;height:60%!important}"],
+    ["language buttons back on the scene", 'wrap.appendChild(view);\n', 'wrap.appendChild(view); $("statusStrip").appendChild(document.querySelector(".langseg"));\n'],
+    ["a new resident control", '<div class="genbar">', '<button type="button" id="shopBtn" style="position:absolute;left:8px;top:8px">shop</button><div class="genbar">'],
+    ["redeem code rejected", 'if(v==="DAWN222")', 'if(v==="DAWN22X")'],
+    ["rates always shown", '.hud.peek .hp .rate,', '.hud .hp .rate,'],
+    ["settings button dead", '$("setVeil").classList.add("on");', ''],
+  ],
 };
 const suite = process.argv[2] || "world", breaks = BREAKS[suite];
 if (!breaks) { console.error(`no breaks listed for "${suite}"; known: ${Object.keys(BREAKS).join(" ")}`); process.exit(1); }

@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node series-label.test.mjs && node indexing.test.mjs && node favicon.test.mjs && node publish.test.mjs && node focus-lock.test.mjs && node difficulty.test.mjs && node economy.test.mjs && node game-chrome.test.mjs && node modal.test.mjs && node progression.test.mjs && node resilience.test.mjs && node world.test.mjs && node popup.test.mjs && node icon-law.test.mjs && node buttons.test.mjs",
-    "test:live": "node series-label.test.mjs --live && node focus-lock.test.mjs --live && node difficulty.test.mjs --live && node economy.test.mjs --live && node game-chrome.test.mjs --live && node modal.test.mjs --live && node progression.test.mjs --live && node resilience.test.mjs --live && node world.test.mjs --live && node popup.test.mjs --live && node icon-law.test.mjs --live && node buttons.test.mjs --live",
+    "test": "node series-label.test.mjs && node indexing.test.mjs && node favicon.test.mjs && node publish.test.mjs && node focus-lock.test.mjs && node difficulty.test.mjs && node economy.test.mjs && node game-chrome.test.mjs && node screen-first.test.mjs && node modal.test.mjs && node progression.test.mjs && node resilience.test.mjs && node world.test.mjs && node popup.test.mjs && node icon-law.test.mjs && node buttons.test.mjs",
+    "test:live": "node series-label.test.mjs --live && node focus-lock.test.mjs --live && node difficulty.test.mjs --live && node economy.test.mjs --live && node game-chrome.test.mjs --live && node screen-first.test.mjs --live && node modal.test.mjs --live && node progression.test.mjs --live && node resilience.test.mjs --live && node world.test.mjs --live && node popup.test.mjs --live && node icon-law.test.mjs --live && node buttons.test.mjs --live",
     "test:favicon": "node favicon.test.mjs",
     "test:indexing": "node indexing.test.mjs"
   },
