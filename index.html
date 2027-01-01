@@ -449,7 +449,7 @@ button[data-gl]{display:inline-grid;place-items:center}
 <!-- DAWN GAME CHROME: the one shared Dawn game header + footer tabs (DawnGameChrome v1, conv-482), loaded by URL only -->
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 <!-- DAWN GLYPH LIB: the one shared icon identity (DawnGlyph v1). ?v pins past the 4 h cache; a blocked lib falls back to the emoji in GLYPH_FALL -->
-<script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.8.0"></script>
+<script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.15.0"></script>
 <script src="https://dawnstudio.app/lib/dawn-lang/v1/dawn-lang.js" data-langs="zh,en,ja,ko" data-key="yu-jiang-xin-huo-lang" data-click="button[data-lang='{lang}']"></script>
 </head>
 <body>
@@ -613,7 +613,7 @@ button[data-gl]{display:inline-grid;place-items:center}
       <div class="sc-items" id="starterItems"></div>
       <div class="sc-value" data-t="starterValue">價值錨：薪火 200 ≈ 開局火種存量 · 建材即日可用 · 外觀零數值</div>
       <div class="sc-note" data-t="starterNote">價格錨展示位 — 未接真付款，不會真扣數 · 固定內容、零隨機 · 一次性，買完即消失</div>
-      <button class="btn btn-primary bigbtn" id="btnBuyStarter" type="button" data-pack-buy>買入禮包</button>
+      <button class="btn btn-gold bigbtn" id="btnBuyStarter" type="button" data-pack-buy>買入禮包</button>
     </div>
     <div class="invbar">
       <span class="pill">✦ <span data-t="walletKindling">薪火結餘</span> <span class="mono" id="invKindBal">0</span></span>
@@ -1372,11 +1372,12 @@ function renderJobs(){
   $("jobList").innerHTML = html;
   var rc = recruitCost(), full = popTotal() >= popCap(), afford = S.res.food >= rc;
   var btn = $("recruitBtn");
-  btn.disabled = full || !afford;
-  /* 底部主掣：一粒、短字；全文入 aria-label／title */
-  var full_t = full ? T("recruitFull") : !afford ? T("recruitNeed") : T("recruitAria");
+  /* 常駐主掣永遠有用：招得就招；招唔到就變成「去解決」（人滿 → 起草棚，糧唔夠 → 派耕作） */
+  var fix = full ? "popfull" : !afford ? "food" : "";
+  btn.setAttribute("data-fix", fix);
+  var full_t = full ? T("recruitFull") + " · " + T("dilGoBuild") : !afford ? T("recruitNeed") + " " + rc + " · " + T("dilGoFood") : T("recruitAria");
   btn.setAttribute("aria-label", full_t); btn.title = full_t;
-  btn.innerHTML = gl("recruit", 24) + "<span class='costp'>" + (full ? popTotal() + "/" + popCap() : rc + gl("res-grain", 15)) + "</span>";
+  btn.innerHTML = gl(fix === "popfull" ? "hut" : fix ? "hoe" : "recruit", 24) + (fix ? "＋" : "") + "<span class='costp'>" + (full ? popTotal() + "/" + popCap() : rc + gl("res-grain", 15)) + "</span>";
 }
 
 /* 效果全文（詳情頁＋讀屏） */
@@ -1952,7 +1953,9 @@ document.addEventListener("click", function(e){
 });
 $("recruitBtn").addEventListener("click", function(){
   var c = recruitCost();
-  if (popTotal() < popCap() && S.res.food >= c){
+  if (popTotal() >= popCap()) goFix("popfull");
+  else if (S.res.food < c) goFix("food");
+  else {
     S.res.food -= c; S.jobs.idle++;
     toast(T("toastRecruit"), gl("team", 24) + popTotal() + "/" + popCap()); popGlyph("person", "+1");
     beep(587, 0.12, "sine", 0.06);
@@ -1962,8 +1965,8 @@ $("recruitBtn").addEventListener("click", function(){
 document.querySelectorAll(".langseg button").forEach(function(b){
   b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); beep(600, 0.05, "sine", 0.03); });
 });
-$("dilBtn").addEventListener("click", function(){
-  var kind = this.getAttribute("data-dil");
+/* 帶去解法嗰版：困境條同主掣共用 */
+function goFix(kind){
   if (kind === "popfull"){
     openTab("build");
     setTimeout(function(){
@@ -1975,7 +1978,8 @@ $("dilBtn").addEventListener("click", function(){
     openTab("jobs");
   }
   beep(520, 0.06, "sine", 0.04);
-});
+}
+$("dilBtn").addEventListener("click", function(){ goFix(this.getAttribute("data-dil")); });
 $("guideSkip").addEventListener("click", function(){ S.guideDone = true; save(); render(); beep(500, 0.05, "sine", 0.03); });
 $("ftueSkip").addEventListener("click", function(){ S.ftueDone = true; S.guideDone = true; save(); render(); beep(500, 0.05, "sine", 0.03); });
 $("pickRitual").addEventListener("click", revealPicks);
