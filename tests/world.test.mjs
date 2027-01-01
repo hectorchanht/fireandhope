@@ -11,7 +11,7 @@
 //
 //   node tests/world.test.mjs           local static server on the repo
 //   node tests/world.test.mjs --live    https://fireandhope.dawnstudio.app/
-import { base, browser, check, knownBug, open, saveOf, SAVE, WALLET, state, set, click, jobs, res, finish } from "./helpers/game.mjs";
+import { base, browser, check, knownBug, open, saveOf, SAVE, WALLET, state, set, click, jobs, res, finish, watchErrors } from "./helpers/game.mjs";
 
 const scene = (page) => page.evaluate(() => window.__fhScene());
 
@@ -226,7 +226,7 @@ const label = (page) => page.evaluate(() => document.getElementById("btnBuyStart
 // --- the same save in two tabs: B is left open while the player plays in A, then A is closed
 {
   const { ctx, page: a, errors } = await open({ [SAVE]: saveOf({ res: res({ wood: 100, food: 400 }) }) });
-  const b = await ctx.newPage(); b.on("pageerror", (e) => errors.push(String(e)));
+  const b = await ctx.newPage(); watchErrors(b, errors);
   await b.goto(base, { waitUntil: "load" }); await b.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.difficulty);
   await click(a, '[data-bld="hut"]'); await click(a, "#btnBuyStarter");
   const stored = () => b.evaluate(([s, w]) => ({ hut: JSON.parse(localStorage.getItem(s)).bld.hut, pack: JSON.parse(localStorage.getItem(w)).starterPackOwned, kindling: JSON.parse(localStorage.getItem(w)).kindling }), [SAVE, WALLET]);

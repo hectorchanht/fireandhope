@@ -1,6 +1,6 @@
 // Shared harness of the browser suites: serves the repo (or points at the live site with --live), opens the game in
 // Chromium, and counts results. A suite imports what it needs and ends with `await finish()`.
-import { chromium } from "playwright";
+import { launch, watchErrors } from "./engine.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
@@ -36,7 +36,8 @@ else {
 }
 
 export const SAVE = "yu-jiang-xin-huo-save-v1", WALLET = "yu-jiang-xin-huo-wallet-v1", DIFF = "yu-jiang-xin-huo-diff", LANG = "yu-jiang-xin-huo-lang";
-export const browser = await chromium.launch();
+export { watchErrors };
+export const browser = await launch();
 export async function ready(page) { await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.difficulty); }
 /** Opens the game in 繁中 on a phone, with `seed` in localStorage. clock = page time (timers and animation frames) is driven
  *  by the test (page.clock); init = extra script before the game; block = URL answered with 404. */
@@ -45,8 +46,7 @@ export async function open(seed = {}, { clock = false, init, block, reducedMotio
   const kv = { [LANG]: "zh", ...seed };
   await ctx.addInitScript((kv) => { if (!sessionStorage.getItem("seeded")) { for (const k in kv) localStorage.setItem(k, kv[k]); sessionStorage.setItem("seeded", "1"); } }, kv);
   if (init) await ctx.addInitScript(init);
-  const page = await ctx.newPage(); const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  const page = await ctx.newPage(), errors = watchErrors(page);
   if (block) await page.route(block, (r) => r.fulfill({ status: 404, body: "" }));
   if (clock) await page.clock.install();
   await page.goto(base, { waitUntil: "load" });

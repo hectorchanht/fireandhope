@@ -7,7 +7,7 @@
 //   node tests/popup.test.mjs --live    https://fireandhope.dawnstudio.app/
 //   SHOTS=<dir>                         also saves a 320px screenshot of each open popup
 import { join } from "node:path";
-import { base, browser, check, SAVE, finish } from "./helpers/game.mjs";
+import { base, browser, check, SAVE, finish, watchErrors } from "./helpers/game.mjs";
 
 const errors = [];
 async function open(viewport, save) {
@@ -18,7 +18,7 @@ async function open(viewport, save) {
     if (v) localStorage.setItem(k, v);
   }, [SAVE, save || ""]);
   const page = await ctx.newPage();
-  page.on("pageerror", (e) => errors.push(String(e)));
+  watchErrors(page, errors);
   await page.goto(base, { waitUntil: "load" });
   await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.state);
   return { ctx, page };

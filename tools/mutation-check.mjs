@@ -24,6 +24,19 @@ const BREAKS = {
     ["canvas does not follow its box", "if (cv.height !== h) cv.height = h;", ""],
     ["age bonus misprinted", "value:Math.round((a.bonus||0)*100)", "value:Math.round((a.bonus||0)*10)"],
   ],
+  buildings: [
+    ["price growth of one building", 'cost:{wood:45, stone:25},  grow:1.65', 'cost:{wood:45, stone:25},  grow:1.60'],
+    ["a hut gives room for 2", "5 + S.bld.hut*3", "5 + S.bld.hut*2"],
+    ["jade workshop weaker than printed", "S.bld.jadework*0.60", "S.bld.jadework*0.50"],
+    ["storehouse smaller than printed", "S.bld.store*800", "S.bld.store*700"],
+    ["only the first material is checked", "if (S.res[r] < c[r]) return false; return true;", "return S.res[r] >= c[r]; return true;"],
+    ["a legacy lifts every rate", "if (L.mult[res]) m *= 1 + L.mult[res];", "for (var q in L.mult) m *= 1 + L.mult[q];"],
+    ["jade work stays locked", "S.bld[j.needBld] < 1;\n", "S.bld[j.needBld] < 9;\n"],
+    ["the choice stays open after a tap", '$("genVeil").classList.remove("on");\n    beep(740', 'setTimeout(function(){ $("genVeil").classList.remove("on"); }, 400);\n    beep(740'],
+    ["an older save gets no new fields", "if (d[k] !== undefined) f[k] = d[k];", "if (d[k] !== undefined || k === \"starved\") f[k] = d[k];"],
+    ["time away pays nothing", "Math.min(cap(r), S.res[r] + gains[r])", "Math.min(cap(r), S.res[r])"],
+    ["the pack pays less 薪火", "S.kindling += 200;", "S.kindling += 100;"],
+  ],
 };
 const suite = process.argv[2] || "world", breaks = BREAKS[suite];
 if (!breaks) { console.error(`no breaks listed for "${suite}"; known: ${Object.keys(BREAKS).join(" ")}`); process.exit(1); }

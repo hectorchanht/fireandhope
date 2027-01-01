@@ -9,7 +9,7 @@
 //   node tests/icon-law.test.mjs [--live] [--shots=DIR]
 import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, LIVE, base, browser, check, finish } from "./helpers/game.mjs";
+import { ROOT, LIVE, base, browser, check, finish, watchErrors } from "./helpers/game.mjs";
 
 const SHOTS = (process.argv.find((a) => a.startsWith("--shots=")) || "").slice(8);
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -19,7 +19,7 @@ async function open(lang, { block = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
   await ctx.addInitScript((l) => localStorage.setItem("yu-jiang-xin-huo-lang", l), lang);
   const page = await ctx.newPage(); const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  watchErrors(page, errors);
   if (block) await page.route(GLYPH_URL, (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto(base, { waitUntil: "load" });
   await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.state);

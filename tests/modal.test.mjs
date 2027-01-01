@@ -5,12 +5,12 @@
 //
 //   node tests/modal.test.mjs           local static server on the repo
 //   node tests/modal.test.mjs --live    https://fireandhope.dawnstudio.app/
-import { base, browser, check, finish } from "./helpers/game.mjs";
+import { base, browser, check, finish, watchErrors } from "./helpers/game.mjs";
 
 const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
 await ctx.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("yu-jiang-xin-huo-lang", "zh"); sessionStorage.setItem("seeded", "1"); } });
 const page = await ctx.newPage(); const errors = [];
-page.on("pageerror", (e) => errors.push(String(e)));
+watchErrors(page, errors);
 await page.goto(base, { waitUntil: "load" });
 await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.state);
 

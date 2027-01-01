@@ -11,7 +11,7 @@
 //
 //   node tests/game-chrome.test.mjs           local static server on the repo
 //   node tests/game-chrome.test.mjs --live    https://fireandhope.dawnstudio.app/
-import { chromium } from "playwright";
+import { launch, watchErrors } from "./helpers/engine.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -93,12 +93,12 @@ check("no vendored dawn-game-chrome copy in the repo", vendored.length === 0, ve
 const libMd5 = createHash("md5").update(Buffer.from(await (await fetch(LIB_URL)).arrayBuffer())).digest("hex");
 check("shared lib bytes match the pinned MD5", libMd5 === LIB_MD5, `${libMd5} != ${LIB_MD5}`);
 
-const browser = await chromium.launch();
+const browser = await launch();
 try {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  watchErrors(page, errors);
   await page.goto(base, { waitUntil: "load" });
   await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.lock());
   console.log(`game chrome @ ${W}×${H} — ${base}`);

@@ -6,13 +6,13 @@
 //
 //   node tests/difficulty.test.mjs           local static server on the repo
 //   node tests/difficulty.test.mjs --live    https://fireandhope.dawnstudio.app/
-import { base, browser, check, finish } from "./helpers/game.mjs";
+import { base, browser, check, finish, watchErrors } from "./helpers/game.mjs";
 
 async function open(seed) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   if (seed) await ctx.addInitScript((kv) => { if (!sessionStorage.getItem("seeded")) { for (const k in kv) localStorage.setItem(k, kv[k]); sessionStorage.setItem("seeded", "1"); } }, seed);
   const page = await ctx.newPage(); const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  watchErrors(page, errors);
   await page.goto(base, { waitUntil: "load" });
   await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.difficulty);
   return { ctx, page, errors };

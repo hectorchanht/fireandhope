@@ -10,7 +10,7 @@
 //
 //   node tests/focus-lock.test.mjs                      local static server on the repo
 //   node tests/focus-lock.test.mjs --live [--shot=FILE]  https://fireandhope.dawnstudio.app/ (+ live MD5 == repo)
-import { chromium } from "playwright";
+import { launch, watchErrors } from "./helpers/engine.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -53,12 +53,12 @@ if (LIVE) {
   base = `http://127.0.0.1:${server.address().port}/`;
 }
 
-const browser = await chromium.launch();
+const browser = await launch();
 async function open(sharedMode) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  watchErrors(page, errors);
   if (sharedMode === "missing") await page.route(SHARED_URL, (r) => r.fulfill({ status: 404, body: "" }));
   if (sharedMode === "served") await page.route(SHARED_URL, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: LIB_BODY }));
   await page.goto(base, { waitUntil: "load" });
@@ -85,7 +85,7 @@ const overSurface = (page) => page.evaluate(() => ({
 if (!LIVE) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage(); const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  watchErrors(page, errors);
   await page.route(SHARED_URL, (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto(base, { waitUntil: "load" });
   await page.waitForFunction(() => !!window.FIREANDHOPE, null, { timeout: 8000 }).catch(() => {});
