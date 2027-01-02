@@ -10,7 +10,7 @@
 //
 //   node tests/economy.test.mjs           local static server on the repo
 //   node tests/economy.test.mjs --live    https://fireandhope.dawnstudio.app/
-import { check, near, open, saveOf, SAVE, finish } from "./helpers/game.mjs";
+import { check, kept, KEPT, near, open, saveOf, SAVE, state, WALLET, finish } from "./helpers/game.mjs";
 
 // --- jobs, build, recruit, rates
 {
@@ -114,6 +114,25 @@ for (const [label, raw] of [["corrupt JSON", "{not json"], ["unknown version v:2
   check(`${label} save -> fresh village (gen 1, 3 idle, kindling 0)`, s.gen === 1 && s.idle === 3 && s.k === 0, JSON.stringify(s));
   check(`${label} save -> no page errors`, errors.length === 0, errors.join(" | "));
   await ctx.close();
+}
+
+// --- Dawn Save: the three villages and the wallet of the old build move over; a damaged save comes back from its backup
+{
+  const at = { lastSeen: Date.now() }, seed = { [SAVE]: saveOf({ gen: 2, ...at }), [SAVE + "-lean"]: saveOf({ gen: 3, ...at }), [SAVE + "-winter"]: saveOf({ gen: 4, ...at }),
+    [WALLET]: JSON.stringify({ kindling: 31, skinsOwned: ["flame-keeper"], equippedSkin: "flame-keeper", starterPackOwned: true }) };
+  const { ctx, page, errors } = await open(seed);
+  const gens = await page.evaluate(() => ["calm", "lean", "winter", "calm"].map((id) => { window.FIREANDHOPE.setDifficulty(id); const S = window.FIREANDHOPE.state(); return [S.gen, S.kindling, S.starterPackOwned]; }));
+  check("the old build's three villages and wallet move over", JSON.stringify(gens) === JSON.stringify([[2, 31, true], [3, 31, true], [4, 31, true], [2, 31, true]]), JSON.stringify(gens));
+  check("the old keys are unchanged", await page.evaluate((kv) => Object.keys(kv).every((k) => localStorage.getItem(k) === kv[k]), seed));
+  await page.evaluate(() => { window.FIREANDHOPE.state().kindling = 44; window.FIREANDHOPE.setDifficulty("lean"); window.FIREANDHOPE.setDifficulty("calm"); });
+  await page.reload({ waitUntil: "load" }); await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.difficulty);
+  check("a reload keeps the newer save, not the old keys", (await state(page)).kindling === 44);
+  check("a healthy save says nothing", await page.textContent("#toast") === "", await page.textContent("#toast"));
+  const data = { ...(await kept(page)) }; check("no page errors (moving over)", errors.length === 0, errors.join(" | ")); await ctx.close();
+  const b = await open({ [KEPT]: "{broken", [KEPT + ".bak"]: JSON.stringify({ v: 1, data }) });
+  const s = await state(b.page);
+  check("a damaged save comes back from its backup, said out loud", s.gen === 2 && s.kindling === 44 && /備份/.test(await b.page.textContent("#toast")) && !b.errors.length, JSON.stringify([s.gen, s.kindling, b.errors]));
+  await b.ctx.close();
 }
 
 // --- 歉收 tier, 長冬 starvation without idle, wallet, redeem

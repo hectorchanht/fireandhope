@@ -87,7 +87,7 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
   await page.waitForTimeout(700);
   const lost = await page.evaluate(() => ({ lost: window.FIREANDHOPE.state().lost, veil: document.getElementById("loseVeil").classList.contains("on"),
     txt: document.getElementById("loseD").textContent, locked: window.FIREANDHOPE.lock() ? window.FIREANDHOPE.lock().locked() : null,
-    slot: JSON.parse(localStorage.getItem("yu-jiang-xin-huo-save-v1-winter") || "{}").lost }));
+    slot: JSON.parse(localStorage.getItem("fireandhope.save")).data.winter.lost }));
   check("(iv) 長冬: last villager starves -> 火熄 = real loss (veil, saved, lock released)", lost.lost && lost.veil && lost.slot === true && lost.locked === false && /2 人餓死/.test(lost.txt), JSON.stringify(lost));
   const frozen = await page.evaluate(async () => { const g = window.FIREANDHOPE.state().genTime; await new Promise((r) => setTimeout(r, 600)); return window.FIREANDHOPE.state().genTime === g; });
   check("(iv) a lost village stops (no generations tick on)", frozen);
@@ -111,7 +111,7 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
   await page.evaluate(() => window.FIREANDHOPE.setDifficulty("calm"));
   const c = await page.evaluate(() => { const S = window.FIREANDHOPE.state(); return { gen: S.gen, hut: S.bld.hut, k: S.kindling, lost: S.lost }; });
   check("安居 village untouched by the winter loss (gen 4, huts 2, kindling 77)", c.gen === 4 && c.hut === 2 && c.k === 77 && !c.lost, JSON.stringify(c));
-  const store = await page.evaluate(() => ({ calmHasWallet: "kindling" in JSON.parse(localStorage.getItem("yu-jiang-xin-huo-save-v1")), wallet: JSON.parse(localStorage.getItem("yu-jiang-xin-huo-wallet-v1")) }));
+  const store = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("fireandhope.save")).data; return { calmHasWallet: "kindling" in d.calm, wallet: d.wallet }; });
   check("one owner for the wallet: village saves carry no wallet copy", !store.calmHasWallet && store.wallet && store.wallet.kindling === 77, JSON.stringify(store));
   check("no page errors (loss flow)", errors.length === 0, errors.join(" | "));
   await ctx.close();

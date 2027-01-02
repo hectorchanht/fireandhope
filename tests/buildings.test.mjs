@@ -9,7 +9,7 @@
 //
 //   node tests/buildings.test.mjs [--webkit]   local static server on the repo
 //   node tests/buildings.test.mjs --live       https://fireandhope.dawnstudio.app/
-import { check, knownBug, near, open, saveOf, SAVE, WALLET, state, set, click, jobs, res, finish } from "./helpers/game.mjs";
+import { check, knownBug, kept, near, open, saveOf, SAVE, state, set, click, jobs, res, finish } from "./helpers/game.mjs";
 
 const rates = (page) => page.evaluate(() => window.FIREANDHOPE.rates());
 const refresh = (page) => page.evaluate(() => render());
@@ -106,7 +106,7 @@ const card = (page, id) => page.evaluate((id) => {
   const b = await open({ [SAVE]: JSON.stringify(noJade) });
   await b.page.waitForTimeout(600);
   const n = await b.page.evaluate(() => ({ pop: popTotal(), food: window.FIREANDHOPE.state().res.food, jade: window.FIREANDHOPE.state().res.jade, pill: document.getElementById("popPill").textContent }));
-  knownBug("a save with no entry for one job, building or resource reads it as 0 (now jade becomes NaN)", n.pop === 3 && n.food > 0 && n.jade === 0, JSON.stringify({ ...n, pop: String(n.pop), food: String(n.food), jade: String(n.jade) }));
+  check("a save with no entry for one job, building or resource reads it as 0", n.pop === 3 && n.food > 0 && n.jade === 0, JSON.stringify({ ...n, pop: String(n.pop), food: String(n.food), jade: String(n.jade) }));
   await b.ctx.close();
 }
 
@@ -122,7 +122,7 @@ const card = (page, id) => page.evaluate((id) => {
 {
   const { ctx, page, errors } = await open({ [SAVE]: saveOf({ res: res({ wood: 1000, food: 400, stone: 1000 }) }) });
   await click(page, "#btnBuyStarter");
-  const s = await state(page), stored = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), WALLET);
+  const s = await state(page), stored = (await kept(page)).wallet;
   check("the pack bought with a full store: 薪火 and skin are paid and saved", s.kindling === 200 && stored.kindling === 200 && stored.starterPackOwned === true && stored.skinsOwned.length === 1, JSON.stringify(stored));
   knownBug("the pack's 50 wood and 30 stone are not lost when the store is full", s.res.wood >= 1050 && s.res.stone >= 1030, JSON.stringify(s.res));
   check("no page errors (pack)", errors.length === 0, errors.join(" | "));

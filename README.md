@@ -33,3 +33,7 @@ zh / en / ja / ko 四種語言，在九種遊戲狀態下開啟每個村莊介�
 ## 主掣（Supercell gate，2027-01-01）
 
 畫面右下 `#recruitBtn` 為唯一常駐主掣，永不失效：招得到人即招；人滿則帶往草棚，糧不足則帶往耕作（`goFix()`，與困境條共用）。買入禮包用 `btn-gold`，橙色 `btn-primary` 留予遊戲動作。`main-button.test.mjs` 守住。
+
+## 存檔
+
+三條村及錢包同存於 `fireandhope.save`（共用 Dawn Save，另有 `.bak` 及 `.corrupt`）；舊鍵 `yu-jiang-xin-huo-save-v1`（及 `-lean`、`-winter`）與 `yu-jiang-xin-huo-wallet-v1` 只讀一次，不改動。另一分頁存檔時，本頁即時跟上。`tests/economy.test.mjs`、`resilience.test.mjs`、`world.test.mjs` 守住。

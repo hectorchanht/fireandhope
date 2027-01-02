@@ -11,7 +11,7 @@
 //
 //   node tests/resilience.test.mjs           local static server on the repo
 //   node tests/resilience.test.mjs --live    https://fireandhope.dawnstudio.app/
-import { check, knownBug, open, saveOf, SAVE, WALLET, DIFF, state, set, click, jobs, res, finish } from "./helpers/game.mjs";
+import { check, knownBug, kept, open, saveOf, SAVE, WALLET, DIFF, state, set, click, jobs, res, finish } from "./helpers/game.mjs";
 
 const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).classList.contains("on"), id);
 
@@ -56,7 +56,7 @@ const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).cla
 // --- autosave and time away
 {
   const { ctx, page, errors } = await open({ [SAVE]: saveOf({}) }, { clock: true });
-  const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).res.stone, SAVE);
+  const saved = async () => (await kept(page)).calm.res.stone;
   await set(page, { res: res({ food: 400, stone: 77 }) });
   await page.clock.runFor(5500);
   check("autosave writes within 5 s with no player action", await saved() === 77, String(await saved()));
@@ -89,7 +89,7 @@ const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).cla
   await page.clock.fastForward(3600 * 1000);
   await page.clock.runFor(6000);
   const s = await state(page), off = await isOn(page, "offVeil");
-  const store = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), SAVE);
+  const store = (await kept(page)).calm;
   knownBug("an hour asleep with the game open is paid like an hour away", s.gen > 1 && s.res.wood - w0 > 100, JSON.stringify({ gen: s.gen, wood: +(s.res.wood - w0).toFixed(1), report: off, savedGen: store.gen }));
   check("no page errors (sleep)", errors.length === 0, errors.join(" | "));
   await ctx.close();
@@ -103,6 +103,7 @@ const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).cla
   await page.evaluate(() => { window.FIREANDHOPE.setDifficulty("lean"); window.FIREANDHOPE.setDifficulty("calm"); });
   await page.waitForTimeout(600);
   const s = await state(page);
+  check("storage blocked: the player is told that progress is not kept", /儲唔到/.test(await page.textContent("#toast")), await page.textContent("#toast"));
   check("storage blocked: the village plays and the tiers switch, no page errors", s.gen === 1 && Number.isFinite(s.res.wood) && errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -110,6 +111,7 @@ const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).cla
   const { ctx, page, errors } = await open({ [SAVE]: saveOf({ gen: 5 }), [WALLET]: "{not json" });
   const s = await state(page);
   check("corrupt wallet: the village is kept, the wallet starts empty", s.gen === 5 && s.kindling === 0 && s.starterPackOwned === false && s.skinsOwned.length === 0, JSON.stringify({ gen: s.gen, k: s.kindling }));
+  check("corrupt wallet: said out loud, the old text stays", /讀唔到/.test(await page.textContent("#toast")) && await page.evaluate((k) => localStorage.getItem(k), WALLET) === "{not json");
   check("no page errors (corrupt wallet)", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }

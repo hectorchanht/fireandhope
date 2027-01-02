@@ -450,6 +450,8 @@ button[data-gl]{display:inline-grid;place-items:center}
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 <!-- DAWN GLYPH LIB: the one shared icon identity (DawnGlyph v1). ?v pins past the 4 h cache; a blocked lib falls back to the emoji in GLYPH_FALL -->
 <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.15.0"></script>
+<!-- Dawn Save: the shared versioned device save -->
+<script src="https://dawnstudio.app/lib/dawn-save/v1/dawn-save.js"></script>
 <script src="https://dawnstudio.app/lib/dawn-lang/v1/dawn-lang.js" data-langs="zh,en,ja,ko" data-key="yu-jiang-xin-huo-lang" data-click="button[data-lang='{lang}']"></script>
 </head>
 <body>
@@ -648,7 +650,6 @@ button[data-gl]{display:inline-grid;place-items:center}
    離線收益 = 時間戳差 × 產率 × 50%，上限 8 小時，逐項印明；
    冇 prestige／冇重置機制——世代同紀年只會將加成傳向前。 */
 
-var SAVE_KEY = "yu-jiang-xin-huo-save-v1";
 var GEN_SECONDS = 100;          // 一代長度（秒，開啟＋離線時間都計）
 var OFFLINE_EFF = 0.5;          // 離線效率（印明）
 var OFFLINE_CAP_S = 8 * 3600;   // 離線上限（印明）
@@ -662,13 +663,11 @@ var DIFFS = {
   winter: { genS:60,  eat:0.20, food:0.80, starveS:12 }
 };
 var DIFF_KEY = "yu-jiang-xin-huo-diff";
-var WALLET_KEY = "yu-jiang-xin-huo-wallet-v1";
 var WALLET_FIELDS = ["kindling","skinsOwned","equippedSkin","starterPackOwned"];
 var diffId = "calm", DIFF = DIFFS.calm;
 try{ var _d = localStorage.getItem(DIFF_KEY); if (DIFFS[_d]) diffId = _d; }catch(e){}
 function applyDiff(id){ diffId = DIFFS[id] ? id : "calm"; DIFF = DIFFS[diffId]; GEN_SECONDS = DIFF.genS; EAT_PER = DIFF.eat; }
 applyDiff(diffId);
-function slotKey(id){ return id === "calm" ? SAVE_KEY : SAVE_KEY + "-" + id; }
 
 var BASE = { wood: 0.8, food: 0.65, stone: 0.5, jade: 0.09 };
 var BASE_CAP = 1000;
@@ -1001,39 +1000,53 @@ function recruitCost(){ return Math.ceil(30 * Math.pow(1.35, Math.max(0, popTota
 function canAfford(c){ for (var r in c) if (S.res[r] < c[r]) return false; return true; }
 function pay(c){ for (var r in c) S.res[r] -= c[r]; }
 
-/* ---------- 存檔 ---------- */
+/* ---------- 存檔（共用 Dawn Save，key "fireandhope.save"）：三個難度各一條村，錢包只得一份 ----------
+   2027-01-01 之前嘅舊 key（yu-jiang-xin-huo-save-v1／-lean／-winter、yu-jiang-xin-huo-wallet-v1）只讀一次，唔改佢。 */
 var SAVE_HAD_GUIDE = true;   /* 舊 save（冇 guideStep 欄位）推斷用 */
+var legacyBad = false;       /* 舊 key 有一份讀唔到：其餘照搬，話返俾玩家知 */
+function legacySave(get){
+  var OLD = "yu-jiang-xin-huo-save-v1";
+  function read(key){ var raw = get(key); if (!raw) return null; try{ return JSON.parse(raw); }catch(e){ legacyBad = true; return null; } }
+  var out = { calm: read(OLD), lean: read(OLD + "-lean"), winter: read(OLD + "-winter") }, w = read("yu-jiang-xin-huo-wallet-v1") || out.calm || {};
+  out.wallet = {};
+  WALLET_FIELDS.forEach(function(k){ if (w[k] !== undefined) out.wallet[k] = w[k]; if (out.calm) delete out.calm[k]; });
+  return out;
+}
+var SAVE = window.DawnSave ? DawnSave.open({ key: "fireandhope.save", version: 1, defaults: { wallet: {}, calm: null, lean: null, winter: null },
+  legacy: legacySave, onStatus: function(){ setTimeout(saveNotice, 0); } })
+  : (function(){ var d = { wallet: {} }; return { data: function(){ return d; }, reload: function(){ return d; }, update: function(fn){ fn(d); return false; }, status: function(){ return "unsaved"; } }; })();
+var SAVE_LOST = {zh:"存檔功能載入唔到，閂咗頁進度就冇。",en:"Saving did not load. Your progress is lost when you close the page.",ja:"保存機能を読み込めません。ページを閉じると進行は消えます。",ko:"저장 기능을 불러오지 못했습니다. 페이지를 닫으면 진행이 사라집니다."};
+function saveNotice(){
+  var st = SAVE.status() === "ok" && legacyBad ? "reset" : SAVE.status();
+  if (st !== "ok") toast((window.DawnSave ? DawnSave.TEXT[st] : SAVE_LOST)[lang], "", 6000);
+}
 function save(){
   S.lastSeen = Date.now();
-  try{
-    var run = {}, w = {};
-    for (var k in S){ if (WALLET_FIELDS.indexOf(k) >= 0) w[k] = S[k]; else run[k] = S[k]; }
-    localStorage.setItem(WALLET_KEY, JSON.stringify(w));      /* 錢包只得一份 */
-    localStorage.setItem(slotKey(diffId), JSON.stringify(run));
-  }catch(e){}
+  var run = {}, w = {};
+  for (var k in S){ if (WALLET_FIELDS.indexOf(k) >= 0) w[k] = S[k]; else run[k] = S[k]; }
+  return SAVE.update(function(d){ d.wallet = w; d[diffId] = run; });
 }
-/* 錢包：有 WALLET_KEY 就讀佢；冇（舊版）就由安居舊存檔搬過嚟 */
-function loadWallet(){
-  try{
-    var raw = localStorage.getItem(WALLET_KEY) || localStorage.getItem(SAVE_KEY);
-    var d = raw ? JSON.parse(raw) : {}, w = {};
-    WALLET_FIELDS.forEach(function(k){ if (d && d[k] !== undefined) w[k] = d[k]; });
-    return w;
-  }catch(e){ return {}; }
-}
-function withWallet(st){ var w = loadWallet(); for (var k in w) st[k] = w[k]; return st; }
+function copyOf(o){ return JSON.parse(JSON.stringify(o)); }
+function withWallet(st){ var w = copyOf(SAVE.reload().wallet); WALLET_FIELDS.forEach(function(k){ if (w[k] !== undefined) st[k] = w[k]; }); return st; }
 function load(){
-  try{
-    var raw = localStorage.getItem(slotKey(diffId));
-    if (!raw) return null;
-    var d = JSON.parse(raw);
-    SAVE_HAD_GUIDE = !!(d && d.guideStep !== undefined);
-    if (!d || d.v !== 1) return null;
-    var f = freshState();
-    for (var k in f) if (d[k] !== undefined) f[k] = d[k];
-    return f;
-  }catch(e){ return null; }
+  var d = SAVE.reload()[diffId];
+  if (!d || d.v !== 1) return null;
+  d = copyOf(d);
+  SAVE_HAD_GUIDE = d.guideStep !== undefined;
+  var f = freshState();
+  for (var k in f){
+    if (d[k] === undefined) continue;
+    if (k === "res" || k === "jobs" || k === "bld"){ for (var n in f[k]) f[k][n] = typeof d[k][n] === "number" ? d[k][n] : 0; }   /* 新資源／工作／建築：舊村當 0 */
+    else f[k] = d[k];
+  }
+  return f;
 }
+/* 另一個分頁存咗檔：呢頁即刻跟返，唔會用舊狀態蓋走人哋起嘅屋同買咗嘅禮包 */
+window.addEventListener("storage", function(e){
+  if (e.key !== "fireandhope.save" || !e.newValue) return;
+  var st = load(); if (!st) return;
+  S = withWallet(st); render();
+});
 
 /* ---------- 格式化 ---------- */
 function fmt(n){
@@ -1315,12 +1328,12 @@ function drawScene(t){
 
 /* ---------- 渲染 ---------- */
 var $ = function(id){ return document.getElementById(id); };
-function toast(msg, html){   /* html = 圖示版（面上）；msg 永遠讀俾讀屏聽；冇 html（兌換碼）先出字 */
+function toast(msg, html, ms){   /* html = 圖示版（面上）；msg 永遠讀俾讀屏聽；冇 html（兌換碼）先出字 */
   var el = $("toast"); el.classList.toggle("g", !!html);
   if (html) el.innerHTML = html; else el.textContent = msg;
   $("toastSay").textContent = msg;
   el.classList.add("on");
-  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("on"); $("toastSay").textContent = ""; }, 2200);
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("on"); $("toastSay").textContent = ""; }, ms || 2200);
 }
 function popGlyph(id, txt){
   var box = $("sceneBox"), s = document.createElement("span");
@@ -2252,6 +2265,7 @@ window.__fhScene = function(){
   document.querySelectorAll("[data-t-aria]").forEach(function(el){ el.setAttribute("aria-label", T(el.getAttribute("data-t-aria"))); });
   syncDiffUI();
   render();
+  saveNotice();
   if (S.lost) fireOut();
   (function loop(t){ drawScene(t || 0); requestAnimationFrame(loop); })(0);
 })();

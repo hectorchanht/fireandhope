@@ -33,3 +33,7 @@ surface in zh / en / ja / ko at 320x640 in nine game states and fails on any wor
 ## Main button (Supercell gate, 2027-01-01)
 
 `#recruitBtn`, bottom right of the scene, is the one resident main button and is never dead: it recruits, or, when the village is full or short of grain, leads to the hut or to farming (`goFix()`, shared with the dilemma strip). Buying the pack wears `btn-gold`; the orange `btn-primary` is for play. Pinned by `main-button.test.mjs`.
+
+## Save
+
+The three villages and the wallet are kept together in `fireandhope.save` (shared Dawn Save, plus `.bak` and `.corrupt`); the old keys `yu-jiang-xin-huo-save-v1` (with `-lean`, `-winter`) and `yu-jiang-xin-huo-wallet-v1` are read once and never changed. When another tab saves, this one follows at once. Pinned by `tests/economy.test.mjs`, `resilience.test.mjs` and `world.test.mjs`.

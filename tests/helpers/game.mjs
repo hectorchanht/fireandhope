@@ -35,7 +35,8 @@ else {
   base = `http://127.0.0.1:${server.address().port}/`;
 }
 
-export const SAVE = "yu-jiang-xin-huo-save-v1", WALLET = "yu-jiang-xin-huo-wallet-v1", DIFF = "yu-jiang-xin-huo-diff", LANG = "yu-jiang-xin-huo-lang";
+/** SAVE / WALLET are the keys of the build before 2027-01-01: a suite seeds them, the game moves them into KEPT. */
+export const KEPT = "fireandhope.save", SAVE = "yu-jiang-xin-huo-save-v1", WALLET = "yu-jiang-xin-huo-wallet-v1", DIFF = "yu-jiang-xin-huo-diff", LANG = "yu-jiang-xin-huo-lang";
 export { watchErrors };
 export const browser = await launch();
 export async function ready(page) { await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.difficulty); }
@@ -61,6 +62,8 @@ export function saveOf(over) {
     ftueDone: true, guideStep: 4, guideDone: true, totalBuilt: 0, lastSeen: Date.now(), starveT: 0, starved: 0, lost: false, ...over });
 }
 
+/** What the game has stored: { wallet, calm, lean, winter }. */
+export const kept = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).data, KEPT);
 export const state = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.FIREANDHOPE.state())));
 export const set = (page, over) => page.evaluate((o) => { Object.assign(window.FIREANDHOPE.state(), o); }, over);
 export const click = (page, sel) => page.evaluate((s) => document.querySelector(s).click(), sel);

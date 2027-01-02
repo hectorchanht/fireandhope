@@ -11,7 +11,7 @@
 //
 //   node tests/world.test.mjs           local static server on the repo
 //   node tests/world.test.mjs --live    https://fireandhope.dawnstudio.app/
-import { base, browser, check, knownBug, open, saveOf, SAVE, WALLET, state, set, click, jobs, res, finish, watchErrors } from "./helpers/game.mjs";
+import { base, browser, check, kept, open, saveOf, SAVE, state, set, click, jobs, res, finish, watchErrors } from "./helpers/game.mjs";
 
 const scene = (page) => page.evaluate(() => window.__fhScene());
 
@@ -229,14 +229,14 @@ const label = (page) => page.evaluate(() => document.getElementById("btnBuyStart
   const b = await ctx.newPage(); watchErrors(b, errors);
   await b.goto(base, { waitUntil: "load" }); await b.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.difficulty);
   await click(a, '[data-bld="hut"]'); await click(a, "#btnBuyStarter");
-  const stored = () => b.evaluate(([s, w]) => ({ hut: JSON.parse(localStorage.getItem(s)).bld.hut, pack: JSON.parse(localStorage.getItem(w)).starterPackOwned, kindling: JSON.parse(localStorage.getItem(w)).kindling }), [SAVE, WALLET]);
+  const stored = async () => { const d = await kept(b); return { hut: d.calm.bld.hut, pack: d.wallet.starterPackOwned, kindling: d.wallet.kindling }; };
   const saved = await stored();
   await a.close();
   await b.waitForTimeout(5600);
   const later = await stored();
   check("two tabs: what is done in one tab is saved at once", saved.hut === 1 && saved.pack === true && saved.kindling === 200, JSON.stringify(saved));
-  knownBug("two tabs: a tab left open does not erase the pack bought in the other", later.pack === true && later.kindling === 200, JSON.stringify(later));
-  knownBug("two tabs: a tab left open does not undo what was built in the other", later.hut === 1, JSON.stringify(later));
+  check("two tabs: a tab left open does not erase the pack bought in the other", later.pack === true && later.kindling === 200, JSON.stringify(later));
+  check("two tabs: a tab left open does not undo what was built in the other", later.hut === 1, JSON.stringify(later));
   check("no page errors (two tabs)", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
