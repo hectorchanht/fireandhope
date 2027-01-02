@@ -123,7 +123,7 @@ const AUDIO = () => {
 
 // --- ceremonies
 const cer = (page) => page.evaluate(() => ({
-  on: document.getElementById("cerVeil").classList.contains("on"), shown: document.querySelectorAll("#cerList .cerItem.show").length,
+  on: document.getElementById("cerVeil").open, shown: document.querySelectorAll("#cerList .cerItem.show").length,
   vals: [...document.querySelectorAll("#cerList .cval")].map((e) => e.textContent), big: [...document.querySelectorAll("#cerList .cerItem")].map((e) => e.classList.contains("big")),
   done: document.getElementById("cerDone").style.display !== "none", skip: document.getElementById("cerSkip").style.display !== "none" }));
 {

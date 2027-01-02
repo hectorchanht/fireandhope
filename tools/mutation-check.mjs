@@ -32,8 +32,8 @@ const BREAKS = {
     ["only the first material is checked", "if (S.res[r] < c[r]) return false; return true;", "return S.res[r] >= c[r]; return true;"],
     ["a legacy lifts every rate", "if (L.mult[res]) m *= 1 + L.mult[res];", "for (var q in L.mult) m *= 1 + L.mult[q];"],
     ["jade work stays locked", "S.bld[j.needBld] < 1;\n", "S.bld[j.needBld] < 9;\n"],
-    ["the choice stays open after a tap", '$("genVeil").classList.remove("on");\n    beep(740', 'setTimeout(function(){ $("genVeil").classList.remove("on"); }, 400);\n    beep(740'],
-    ["an older save gets no new fields", "if (d[k] !== undefined) f[k] = d[k];", "if (d[k] !== undefined || k === \"starved\") f[k] = d[k];"],
+    ["the choice stays open after a tap", 'closeVeil("genVeil");\n    beep(740', 'setTimeout(function(){ closeVeil("genVeil"); }, 400);\n    beep(740'],
+    ["an older save gets no new fields", "if (d[k] === undefined) continue;", "if (d[k] === undefined && k !== \"starved\") continue;"],
     ["time away pays nothing", "Math.min(cap(r), S.res[r] + gains[r])", "Math.min(cap(r), S.res[r])"],
     ["the pack pays less 薪火", "S.kindling += 200;", "S.kindling += 100;"],
   ],
@@ -44,6 +44,15 @@ const BREAKS = {
     ["makes a person profile", "$process_person_profile: false", "$process_person_profile: true"],
     ["ignores the opt-out", "if (lsGet(lsOff()) === '1') return true;", ""],
   ],
+  "kit-controls": [
+    ["an overlay is not modal", "v.showModal(); VEILS", "v.show(); VEILS"],
+    ["a sheet opens over the title screen", "VEIL_WAIT.push(id); return; }", "}"],
+    ["focus is left where the browser puts it", "($(VEIL_FOCUS[id]) || card).focus({ preventScroll:true });", ""],
+    ["Escape skips the overlay's own closing", "if (VEILS.indexOf(v.id) < 0 || v.open) return;", "return;"],
+    ["a message stays behind the overlay", "if ($(i).parentNode !== host) host.appendChild($(i));", ""],
+    ["the keyboard is lost after the last legacy", "if (at === document.body || !at.getClientRects().length)", "if (false)"],
+    ["arrows move the radio but not the game", "switchDiff(e.target.value); beep", "beep"],
+  ],
   "screen-first": [
     ["a panel opens by itself for a new player", "(function loop(t){ drawScene", "if (ftueActive()) openTab('jobs'); (function loop(t){ drawScene"],
     ["no nudge on the jobs tab", 'tab.classList.toggle("ftue-tab", !el.hidden)', 'tab.classList.toggle("ftue-tab", false)'],
@@ -52,7 +61,7 @@ const BREAKS = {
     ["a new resident control", '<div class="genbar">', '<button type="button" id="shopBtn" style="position:absolute;left:8px;top:8px">shop</button><div class="genbar">'],
     ["redeem code rejected", 'if(v==="DAWN222")', 'if(v==="DAWN22X")'],
     ["rates always shown", '.hud.peek .hp .rate,', '.hud .hp .rate,'],
-    ["settings button dead", '$("setVeil").classList.add("on");', ''],
+    ["settings button dead", 'openVeil("setVeil");', ''],
   ],
 };
 const suite = process.argv[2] || "world", breaks = BREAKS[suite];

@@ -40,7 +40,7 @@ async function enter(height, seed = {}) {
   watchErrors(page, errors);
   await page.goto(base, { waitUntil: "load" });
   if (await page.locator("#titleEnter").count()) await page.click("#titleEnter", { force: true });   // the button pulses
-  await page.waitForFunction(() => !document.querySelector(".veil.on"), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => !document.querySelector(".veil[open]"), null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(300);
   return { ctx, page, errors };
 }

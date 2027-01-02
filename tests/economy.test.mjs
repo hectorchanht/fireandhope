@@ -77,7 +77,8 @@ import { check, kept, KEPT, near, open, saveOf, SAVE, state, WALLET, finish } fr
   const away = 600;
   const { ctx, page, errors } = await open({ [SAVE]: saveOf({ jobs: { idle: 3, wood: 2, food: 0, stone: 0, jade: 0 }, lastSeen: Date.now() - away * 1000 }) });
   const s = await page.evaluate(() => JSON.parse(JSON.stringify(window.FIREANDHOPE.state())));
-  const veil = await page.evaluate(() => ({ on: document.getElementById("offVeil").classList.contains("on"), gen: document.getElementById("offGen").textContent, gains: document.getElementById("offGains").textContent }));
+  await page.evaluate(() => document.getElementById("titleEnter").click());   // the other sheets wait under the title
+  const veil = await page.evaluate(() => ({ on: document.getElementById("offVeil").open, gen: document.getElementById("offGen").textContent, gains: document.getElementById("offGains").textContent }));
   // a slow host adds seconds to the 600 (0.8 wood each offline, 1.6 live); 100% efficiency would be 960
   check("10 min away: wood = 2×0.8×600×50% = 480 (+ load time)", s.res.wood > 478 && s.res.wood < 520, String(s.res.wood));
   // live ticks after load eat 0.6/s; an offline charge would leave ~40 (600 s × 0.6), so >390 separates them

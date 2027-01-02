@@ -26,7 +26,7 @@ async function open(viewport, save) {
 
 for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 900 }]) {
   const at = `${viewport.width}px`;
-  const on = (page, id) => page.evaluate((i) => document.getElementById(i).classList.contains("on"), id);
+  const on = (page, id) => page.evaluate((i) => document.getElementById(i).open, id);
   // a point on the shade (the overlay itself is what a press lands on) and a quiet point well inside the card (its edge moves while numbers count up)
   const points = (page, id) => page.evaluate((i) => {
     const v = document.getElementById(i), r = v.querySelector(".sheet").getBoundingClientRect(), hit = (x, y) => document.elementFromPoint(x, y);
@@ -63,13 +63,13 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 900 
     const why = await page.evaluate((i) => { const v = document.getElementById(i); return v.getAttribute("role") === "alertdialog" ? "alert dialog role" : v.getAttribute("data-must-answer") || ""; }, id);
     check(`${at} ${name}: says why it must be answered`, why.split(/\s+/).length >= 3, why);
   }
-  const usable = (page) => page.evaluate(() => !document.querySelector(".veil.on") && !document.querySelector("body > [inert]"));
+  const usable = (page) => page.evaluate(() => !document.querySelector(".veil[open]") && !document.querySelector("body > [inert]"));
 
   // --- title, settings, info, ceremony, pick one
   const { ctx, page } = await open(viewport);
   await stays(page, "titleVeil", "title");
   await page.click("#titleEnter", { force: true });
-  await page.waitForFunction(() => !document.querySelector(".veil.on"));
+  await page.waitForFunction(() => !document.querySelector(".veil[open]"));
 
   await page.click("#gearBtn");
   await leaves(page, "setVeil", "settings");
@@ -96,7 +96,7 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 900 
   check(`${at} pick one: the choice counts and the village is usable again`, end.picks === 0 && end.legacies === 1 && end.inbox === 0 && await usable(page), JSON.stringify(end));
 
   // --- fire out (real loss)
-  await page.evaluate(() => { document.getElementById("loseVeil").classList.add("on"); });
+  await page.evaluate(() => { openVeil("loseVeil"); });
   await stays(page, "loseVeil", "fire out");
   const saved = await page.evaluate(() => JSON.parse(JSON.stringify(window.FIREANDHOPE.state())));
   await ctx.close();
@@ -105,7 +105,7 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 900 
   saved.lastSeen = Date.now() - 600e3; saved.pendingPicks = 0;
   const back = await open(viewport, JSON.stringify(saved));
   await back.page.click("#titleEnter", { force: true });
-  await back.page.waitForFunction(() => !document.getElementById("titleVeil").classList.contains("on"));
+  await back.page.waitForFunction(() => !document.getElementById("titleVeil").open);
   await leaves(back.page, "offVeil", "offline report");
   check(`${at} offline report: the waiting legacies are in the inbox, like its button`, await back.page.evaluate(() => window.FIREANDHOPE.inbox() > 0 && !document.getElementById("inboxBtn").hidden) && await usable(back.page));
   await back.ctx.close();

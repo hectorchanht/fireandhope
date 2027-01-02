@@ -15,7 +15,7 @@
 //   node tests/progression.test.mjs --live    https://fireandhope.dawnstudio.app/
 import { check, knownBug, near, ready, open, saveOf, SAVE, DIFF, LANG, state, set, click, jobs, res, finish } from "./helpers/game.mjs";
 
-const veilOn = (page, id) => page.waitForFunction((id) => document.getElementById(id).classList.contains("on"), id, { timeout: 8000 });
+const veilOn = (page, id) => page.waitForFunction((id) => document.getElementById(id).open, id, { timeout: 8000 });
 
 // --- inheritance: generation -> inbox -> ceremony -> pick -> applied -> saved
 {
@@ -187,7 +187,8 @@ const veilOn = (page, id) => page.waitForFunction((id) => document.getElementByI
 // --- a lost village, and one village's ceremonies in another
 {
   const { ctx, page, errors } = await open({ [DIFF]: "winter", [SAVE + "-winter"]: saveOf({ lost: true, starved: 3, gen: 3, jobs: { idle: 0, wood: 0, food: 0, stone: 0, jade: 0 }, res: { wood: 0, food: 0, stone: 0, jade: 0 }, lastSeen: Date.now() - 600 * 1000 }) });
-  const r = await page.evaluate(() => ({ gen: window.FIREANDHOPE.state().gen, picks: window.FIREANDHOPE.state().pendingPicks, lose: document.getElementById("loseVeil").classList.contains("on"), off: document.getElementById("offVeil").classList.contains("on"), txt: document.getElementById("loseD").textContent }));
+  await page.evaluate(() => document.getElementById("titleEnter").click());   // the other sheets wait under the title
+  const r = await page.evaluate(() => ({ gen: window.FIREANDHOPE.state().gen, picks: window.FIREANDHOPE.state().pendingPicks, lose: document.getElementById("loseVeil").open, off: document.getElementById("offVeil").open, txt: document.getElementById("loseD").textContent }));
   check("a lost 長冬 village is still lost after 10 min away", r.lose, JSON.stringify(r));
   knownBug("a lost village gains no generations while away (gen stays 3, no offline report)", r.gen === 3 && r.picks === 0 && !r.off, JSON.stringify(r));
   check("no page errors (lost + away)", errors.length === 0, errors.join(" | "));

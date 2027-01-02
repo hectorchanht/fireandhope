@@ -13,7 +13,7 @@
 //   node tests/resilience.test.mjs --live    https://fireandhope.dawnstudio.app/
 import { check, knownBug, kept, open, saveOf, SAVE, WALLET, DIFF, state, set, click, jobs, res, finish } from "./helpers/game.mjs";
 
-const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).classList.contains("on"), id);
+const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).open, id);
 
 // --- the running clock
 {
@@ -134,7 +134,7 @@ const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).cla
   const { ctx, page, errors } = await open({ [DIFF]: "winter", [SAVE]: calm, [SAVE + "-winter"]: saveOf({ jobs: jobs({ idle: 1 }), res: res({ food: 400 }) }) });
   await page.click("#titleEnter", { force: true });
   const die = () => page.evaluate(() => { window.FIREANDHOPE.generationTurn(); Object.assign(window.FIREANDHOPE.state(), { res: { wood: 0, food: 0, stone: 0, jade: 0 }, jobs: { idle: 1, wood: 0, food: 0, stone: 0, jade: 0 }, starveT: 11.9 }); });
-  const lost = () => page.waitForFunction(() => document.getElementById("loseVeil").classList.contains("on"), null, { timeout: 8000 });
+  const lost = () => page.waitForFunction(() => document.getElementById("loseVeil").open, null, { timeout: 8000 });
   await die(); await lost();
   await page.click("#loseRetry");
   const r = await page.evaluate(() => ({ gen: window.FIREANDHOPE.state().gen, picks: window.FIREANDHOPE.state().pendingPicks, inbox: window.FIREANDHOPE.inbox() }));
@@ -142,7 +142,7 @@ const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).cla
   knownBug("再燃 starts with an empty inbox (the dead village's ceremony is gone)", r.inbox === 0, JSON.stringify(r));
   await die(); await lost();
   await page.click("#loseCalm");
-  const c = await page.evaluate(() => ({ id: window.FIREANDHOPE.difficulty().id, gen: window.FIREANDHOPE.state().gen, lost: window.FIREANDHOPE.state().lost, veil: document.getElementById("loseVeil").classList.contains("on"), locked: window.FIREANDHOPE.lock().locked() }));
+  const c = await page.evaluate(() => ({ id: window.FIREANDHOPE.difficulty().id, gen: window.FIREANDHOPE.state().gen, lost: window.FIREANDHOPE.state().lost, veil: document.getElementById("loseVeil").open, locked: window.FIREANDHOPE.lock().locked() }));
   check("去安居 after a loss opens the 安居 village where it was", c.id === "calm" && c.gen === 4 && !c.lost && !c.veil && c.locked, JSON.stringify(c));
   check("no page errors (after a loss)", errors.length === 0, errors.join(" | "));
   await ctx.close();
@@ -161,7 +161,7 @@ const isOn = (page, id) => page.evaluate((id) => document.getElementById(id).cla
   await page.evaluate(() => openInfo("jobs")); const infoOn = await isOn(page, "infoVeil");
   await page.keyboard.press("Escape");
   check("Escape closes the detail sheet", infoOn && !await isOn(page, "infoVeil"));
-  const see = () => page.evaluate(() => ({ on: document.getElementById("genVeil").classList.contains("on"), ritual: !document.getElementById("pickRitual").hidden, body: getComputedStyle(document.getElementById("pickBody")).visibility }));
+  const see = () => page.evaluate(() => ({ on: document.getElementById("genVeil").open, ritual: !document.getElementById("pickRitual").hidden, body: getComputedStyle(document.getElementById("pickBody")).visibility }));
   await page.evaluate(() => window.FIREANDHOPE.openInbox());
   const before = await see();
   await click(page, "#pickRitual");

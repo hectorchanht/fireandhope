@@ -74,7 +74,7 @@ const surfaceSnap = (page) => page.evaluate(() => {
   return { box: [r.x, r.y, r.width, r.height].map(Math.round).join(","), cvH: cv.height, strip: Math.round(document.getElementById("statusStrip").getBoundingClientRect().height), sy: window.scrollY };
 });
 const overSurface = (page) => page.evaluate(() => ({
-  veils: [...document.querySelectorAll(".veil.on")].map((v) => v.id),
+  veils: [...document.querySelectorAll(".veil[open]")].map((v) => v.id),
   toast: document.getElementById("toast").classList.contains("on"),
   flash: document.getElementById("flash").classList.contains("go"),
   pops: document.querySelectorAll("#sceneBox .pop").length,
@@ -161,15 +161,15 @@ for (const mode of LIVE ? ["live"] : ["served"]) {
   await page.click("#inboxBtn");
   await page.waitForTimeout(200);
   st = await lockState(page);
-  const veilOpen = await page.evaluate(() => document.getElementById("cerVeil").classList.contains("on"));
+  const veilOpen = await page.evaluate(() => document.getElementById("cerVeil").open);
   check("(iii) opening the inbox (round end, player asked) releases the lock and shows the ceremony", !st.locked && veilOpen, JSON.stringify({ st, veilOpen }));
   for (let guard = 0, idle = 0; guard < 20 && idle < 3; guard++) {
-    const s = await page.evaluate(() => ({ cer: document.getElementById("cerVeil").classList.contains("on"), gen: document.getElementById("genVeil").classList.contains("on") }));
+    const s = await page.evaluate(() => ({ cer: document.getElementById("cerVeil").open, gen: document.getElementById("genVeil").open }));
     if (s.cer) { await page.click("#cerSkip").catch(() => {}); await page.click("#cerDone").catch(() => {}); await page.waitForTimeout(350); continue; }
     if (s.gen) { await page.evaluate(() => { const r = document.getElementById("pickRitual"); if (r && !r.hidden) r.click(); }); await page.click(".pick"); await page.waitForTimeout(450); continue; }
     idle++; await page.waitForTimeout(400);
   }
-  const done = await page.evaluate(() => ({ n: window.FIREANDHOPE.inbox(), veils: [...document.querySelectorAll(".veil.on")].map((v) => v.id), badge: !document.getElementById("inboxBadge").hidden }));
+  const done = await page.evaluate(() => ({ n: window.FIREANDHOPE.inbox(), veils: [...document.querySelectorAll(".veil[open]")].map((v) => v.id), badge: !document.getElementById("inboxBadge").hidden }));
   st = await lockState(page);
   check("(iii) inbox emptied, back to the village locked", done.n === 0 && !done.veils.length && !done.badge && st.locked, JSON.stringify({ done, st }));
 

@@ -70,7 +70,7 @@ await Promise.all(["light", "dark"].map(async (colorScheme) => {
   await page.goto(base, { waitUntil: "load" });
   await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.state);
   for (const [name, go] of STATES) {
-    if (typeof go === "string") await page.evaluate((v) => { document.querySelectorAll(".veil.on").forEach((x) => x.classList.remove("on")); document.getElementById(v + "Veil").classList.add("on"); }, go);
+    if (typeof go === "string") await page.evaluate((v) => { document.querySelectorAll(".veil[open]").forEach((x) => closeVeil(x.id)); openVeil(v + "Veil"); }, go);
     else await page.evaluate(go);
     await page.waitForTimeout(330); // one 250 ms tick
     const r = await page.evaluate(weak);

@@ -1,0 +1,20 @@
+# Keyboard and focus behaviour of the game's controls in a real browser: the difficulty picker and every overlay.
+# The other suites in tests/ are not run here yet (.planning/todos/pending/2026-12-29-d01-ci-never-runs-tests.md).
+name: kit-controls
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  kit-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps --only-shell chromium
+        working-directory: tests
+      - run: node tests/kit-controls.test.mjs
+      - run: node tests/modal.test.mjs

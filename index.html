@@ -12,6 +12,9 @@
 <title>JadeFall 系列 — 薪火 Fire and Hope</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Serif+TC:wght@600;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<!-- DAWN COMPONENTS: the shared controls (v2), loaded by URL only, before the game's own styles so that those win. Without it the difficulty shows plain radio buttons that still work.
+     Its tokens.css is left out on purpose: that file turns the whole page's color-scheme dark. -->
+<link rel="stylesheet" href="https://dawnstudio.app/lib/dawn-components/v2/components.css">
 <style>
 :root{
   --bg:#f3efe6; --bg2:#e9e2d2; --panel:#fffdf7; --ink:#2b2419; --ink2:#6b5f4c;
@@ -56,6 +59,8 @@ button{font-family:inherit;cursor:pointer;min-height:44px;min-width:44px}
 .btn-row{border:2px dashed var(--line);border-radius:12px;background:transparent;font-weight:700}
 .btn-row.done{border-style:solid;border-color:var(--jade);background:var(--jade-bg)}
 .btn-row.now{border-style:solid;border-color:var(--flame);background:var(--flame-bg)}
+/* 其他掣照用瀏覽器自己嘅焦點框（共用 kit 會改晒全頁） */
+:focus-visible{outline:revert;outline-offset:revert}
 .wrap{max-width:760px;margin:0 auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));height:100dvh;display:flex;flex-direction:column}
 
 /* resource bar */
@@ -139,8 +144,10 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 .legacy span{font-size:11.5px;font-weight:700;background:var(--bronze-bg);color:var(--bronze);border-radius:99px;padding:3px 10px}
 
 /* modal */
-.veil{position:fixed;inset:0;background:rgba(10,8,5,.66);z-index:60;display:none;place-items:center;padding:16px}
-.veil.on{display:grid}
+.veil{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:inherit;background:rgba(10,8,5,.66);z-index:60;display:none;place-items:center;padding:16px}
+.veil[open]{display:grid}
+.veil::backdrop{background:none}
+.veil .sheet:focus{outline:none}
 .sheet{background:var(--panel);border:3px solid var(--ink);border-radius:16px;max-width:480px;width:100%;padding:20px 18px;box-shadow:0 8px 0 rgba(0,0,0,.35);max-height:88vh;overflow:auto}
 .sheet h3{margin:0 0 6px;font-size:20px;font-weight:900}
 .sheet p{font-size:13.5px;color:var(--ink2);line-height:1.65;margin:0 0 10px}
@@ -211,13 +218,14 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 .fp.small{margin:4px auto 10px;width:min(240px,70vw)}.fp.small .fig{font-size:30px}.fp.small .flameDot{font-size:19px;animation-duration:1.6s}
 /* ===== 難度：標題畫面揀，回合外先改得 ===== */
 .diffpick{max-width:420px;margin:14px auto 0;text-align:left}
-.diffseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.diffseg button{min-height:48px;padding:6px 4px;border-radius:12px;border:2px solid rgba(224,170,78,.45);background:rgba(22,15,8,.6);color:#cbbd97;font-weight:900;font-size:14px;line-height:1.2}
-.diffseg button small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:2px}
-.diffseg button[aria-checked="true"]{background:#e0aa4e;border-color:#ffe9c9;color:#1c1208}
-.diffseg button[data-diff="winter"]{border-style:dashed}
-.diffseg button[data-diff="winter"][aria-checked="true"]{background:#b3372a;border-color:#ffb3a6;border-style:solid;color:#fff3ef}
-.diffseg button:focus-visible{outline:3px solid #ffe9c9;outline-offset:2px}
+/* 行為、揀中嘅底色同焦點框嚟自共用 kit（dc-segmented）；呢度只係本遊戲嘅色同尺寸 */
+.diffseg{--dc-accent:#e0aa4e;--dc-on-accent:#1c1208;--dc-focus:#ffe9c9;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;padding:0;border:0;background:none}
+.diffseg label{min-height:48px;padding:6px 4px;align-content:center;border-radius:12px;border:2px solid rgba(224,170,78,.45);background-color:rgba(22,15,8,.6);color:#cbbd97;font-weight:900;font-size:14px;line-height:1.2;text-align:center;cursor:pointer}
+.diffseg small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:2px}
+.diffseg label:has(:checked){background-color:var(--dc-accent);border-color:#ffe9c9;color:var(--dc-on-accent)}
+.diffseg label[data-diff="winter"]{--dc-accent:#b3372a;--dc-on-accent:#fff3ef;border-style:dashed}
+.diffseg label[data-diff="winter"]:has(:checked){border-color:#ffb3a6;border-style:solid}
+.diffseg label:has(:focus-visible){outline-width:3px}
 .diffnote{margin:8px 2px 0;font-size:12.5px;line-height:1.55;color:#e6d9b8}
 .diffnote b{color:#ffe9c9}.diffnote .lossline{color:#ffb3a6;font-weight:700}
 .diffrule{margin-top:4px}
@@ -248,7 +256,6 @@ h2.sec small{font-size:11.5px;color:var(--ink2);font-weight:600}
 #btnEquipSkin{padding:4px 14px;font-size:12.5px;min-height:36px}
 @keyframes enterPulse{50%{transform:scale(1.045);box-shadow:0 4px 0 var(--ink),0 0 22px rgba(245,158,66,.55)}}
 /* ===== 獎勵儀式 ===== */
-#cerVeil{z-index:80}
 .cerSheet{text-align:center}
 .cerSheet h3{font-size:22px}
 .cerItem{display:flex;align-items:center;gap:10px;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;opacity:0;transform:translateY(14px) scale(.94)}
@@ -531,17 +538,17 @@ button[data-gl]{display:inline-grid;place-items:center}
 </div>
 
 <!-- 詳情頁：面上每個圖示嘅字住喺呢度（撳圖示／ⓘ 先開） -->
-<div class="veil" id="infoVeil" role="dialog" aria-modal="true" aria-labelledby="infoH">
-  <div class="sheet infoSheet">
+<dialog class="veil" id="infoVeil" aria-labelledby="infoH">
+  <div tabindex="-1" class="sheet infoSheet">
     <h3 id="infoH"></h3>
     <div id="infoBody"></div>
     <button class="btn btn-primary bigbtn" id="infoClose" type="button" data-t="offBtn">返到聚落</button>
   </div>
-</div>
+</dialog>
 
 <!-- ⚙ 設定：所有與玩法無關嘅嘢（語言、兌換碼）住喺呢度，首屏零常駐 -->
-<div class="veil" id="setVeil" role="dialog" aria-modal="true" aria-labelledby="setH">
-  <div class="sheet setSheet">
+<dialog class="veil" id="setVeil" aria-labelledby="setH">
+  <div tabindex="-1" class="sheet setSheet">
     <h3 id="setH">⚙ <span data-t="setT">設定</span></h3>
     <div class="setRow">
       <span class="setLab" data-t="setLang">語言</span>
@@ -554,22 +561,22 @@ button[data-gl]{display:inline-grid;place-items:center}
     </div>
     <button class="btn btn-primary bigbtn" id="setClose" type="button">🔥 <span data-t="offBtn">返到聚落</span></button>
   </div>
-</div>
+</dialog>
 
 <!-- 離線收益 -->
-<div class="veil" id="offVeil" role="dialog" aria-modal="true" aria-labelledby="offH">
-  <div class="sheet">
+<dialog class="veil" id="offVeil" aria-labelledby="offH">
+  <div tabindex="-1" class="sheet">
     <h3 id="offH">🌅 <span data-t="offT">你離開期間</span></h3>
     <p><span data-t="offAway">聚落喺你唔喺度嗰陣繼續生活咗</span> <span class="mono" id="offDur" style="font-weight:700;color:var(--ink)"></span>。<span data-t="offRule">離線產出按即時產率 × 50% 計，逐項如下——冇多冇少。</span></p>
     <div class="gainrow" id="offGains"></div>
     <p id="offGen" style="color:var(--flame);font-weight:700"></p>
     <button class="btn btn-primary bigbtn" id="offOk" type="button"><span data-t="offBtn">返到聚落</span> 🔥</button>
   </div>
-</div>
+</dialog>
 
 <!-- 長冬：火熄（真輸，回合完先出） -->
-<div class="veil" id="loseVeil" role="alertdialog" aria-modal="true" aria-labelledby="loseT">
-  <div class="sheet">
+<dialog class="veil" id="loseVeil" role="alertdialog" aria-labelledby="loseT" closedby="none">
+  <div tabindex="-1" class="sheet">
     <h3 id="loseT">🕯 <span data-t="loseT">火熄——長冬吞咗薪火</span></h3>
     <p id="loseD"></p>
     <div class="loseBtns">
@@ -577,11 +584,11 @@ button[data-gl]{display:inline-grid;place-items:center}
       <button class="btn btn-primary btn-alt bigbtn" id="loseCalm" type="button"><span data-t="loseCalm">返安居</span></button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- 世代傳承抉擇 -->
-<div class="veil" id="genVeil" data-must-answer="pick one legacy; leaving would reroll the choices" role="dialog" aria-modal="true" aria-labelledby="genH">
-  <div class="sheet">
+<dialog class="veil" id="genVeil" data-must-answer="pick one legacy; leaving would reroll the choices" aria-labelledby="genH" closedby="none">
+  <div tabindex="-1" class="sheet">
     <h3 id="genH">🕯 <span data-t="pickT">世代交替——揀一樣傳落去</span></h3>
     <p data-t="pickD">老人退落嚟，新一代接火。以下加成永久生效、永不倒退，聚落一切保留。</p>
     <div id="pickRitual" hidden>
@@ -590,23 +597,23 @@ button[data-gl]{display:inline-grid;place-items:center}
     </div>
     <div id="pickBody"><div id="pickList"></div></div>
   </div>
-</div>
+</dialog>
 
 <!-- 標題畫面：火種傳遞動畫 -->
-<div class="veil on" id="titleVeil" data-must-answer="start screen: the round begins with its button" role="dialog" aria-modal="true" aria-label="玉降薪火">
+<dialog class="veil" open id="titleVeil" data-must-answer="start screen: the round begins with its button" aria-label="玉降薪火" closedby="none">
   <!-- 入村掣要喺首屏（design-lint E1）：難度 → 入村 → 禮包，禮包唔可以推佢落去 -->
-  <div class="sheet tsheet">
+  <div tabindex="-1" class="sheet tsheet">
     <div style="font-size:15px;letter-spacing:.5em;color:#e0aa4e" class="pix">YU JIANG · XIN HUO</div>
     <div class="ttl"><span>玉</span><span>降</span><span>薪</span><span>火</span></div>
     <p class="tsub" data-t="titleSub">一粒火種，傳過千代——放置文明，文明只向前。</p>
     <div class="fp" aria-hidden="true"><span class="fig">🧓</span><span class="track"><span class="flameDot">🔥</span></span><span class="fig">🧒</span></div>
     <p class="tsub sr" data-t="titlePass">老人將火種交到下一代手上</p>
     <div class="diffpick" id="diffPick">
-      <div class="diffseg" id="diffSeg" role="radiogroup" data-t-aria="diffAria" aria-label="難度">
-        <button type="button" role="radio" data-diff="calm" aria-checked="true"><span data-t="diff_calm">安居</span><small data-t="diff_calm_s">輕鬆</small></button>
-        <button type="button" role="radio" data-diff="lean" aria-checked="false"><span data-t="diff_lean">歉收</span><small data-t="diff_lean_s">緊張</small></button>
-        <button type="button" role="radio" data-diff="winter" aria-checked="false"><span data-t="diff_winter">長冬</span><small data-t="diff_winter_s">地獄</small></button>
-      </div>
+      <fieldset class="dc-segmented diffseg" id="diffSeg" role="radiogroup" data-t-aria="diffAria" aria-label="難度">
+        <label class="dc-segmented__item" data-diff="calm"><input type="radio" name="diff" value="calm" checked><span data-t="diff_calm">安居</span><small data-t="diff_calm_s">輕鬆</small></label>
+        <label class="dc-segmented__item" data-diff="lean"><input type="radio" name="diff" value="lean"><span data-t="diff_lean">歉收</span><small data-t="diff_lean_s">緊張</small></label>
+        <label class="dc-segmented__item" data-diff="winter"><input type="radio" name="diff" value="winter"><span data-t="diff_winter">長冬</span><small data-t="diff_winter_s">地獄</small></label>
+      </fieldset>
       <div class="diffnote" id="diffNote"><div class="diffstats" id="diffStats"></div><details class="diffrule" id="diffRule"><summary id="diffRuleSum"></summary><p id="diffRuleTxt"></p></details></div>
     </div>
     <button class="btn btn-primary bigbtn" id="titleEnter" type="button">🔥 <span data-t="titleEnter">接火入村</span></button>
@@ -623,11 +630,11 @@ button[data-gl]{display:inline-grid;place-items:center}
       <button type="button" class="btn btn-gold" id="btnEquipSkin" hidden>換上</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- 獎勵儀式：里程碑／世代交替逐項彈出 -->
-<div class="veil" id="cerVeil" role="dialog" aria-modal="true" aria-labelledby="cerTitle">
-  <div class="sheet cerSheet">
+<dialog class="veil" id="cerVeil" aria-labelledby="cerTitle">
+  <div tabindex="-1" class="sheet cerSheet">
     <div class="fp small" aria-hidden="true"><span class="fig">🧓</span><span class="track"><span class="flameDot">🔥</span></span><span class="fig">🧒</span></div>
     <h3 id="cerTitle">🕯</h3>
     <p id="cerSub"></p>
@@ -637,7 +644,7 @@ button[data-gl]{display:inline-grid;place-items:center}
       <button class="btn btn-primary bigbtn" id="cerDone" type="button" style="display:none">🔥 <span data-t="cerDone">收下傳承</span></button>
     </div>
   </div>
-</div>
+</dialog>
 
 <div id="flash"></div>
 <div id="toast" aria-hidden="true"></div>
@@ -1076,7 +1083,7 @@ var GL_ON = {};
   if (!G){ console.error("Fire and Hope: shared Dawn Glyph Lib did not load — emoji fallback"); return; }
   var ids = Object.keys(GLYPH_FALL).filter(function(id){ return G.has(id); });
   if (ids.length < Object.keys(GLYPH_FALL).length) console.error("Fire and Hope: cached Dawn Glyph Lib " + G.version + " lacks some ids — emoji fallback for those");
-  document.querySelector(".wrap").appendChild(G.mountSprite(ids));   /* 住喺 .wrap，body 直屬子元素照舊（modal inert 規則） */
+  document.querySelector(".wrap").appendChild(G.mountSprite(ids));   /* 住喺 .wrap，body 直屬子元素照舊 */
   ids.forEach(function(id){ GL_ON[id] = 1; });
 })();
 function gl(id, px){
@@ -1526,17 +1533,48 @@ function syncInbox(){
   var tab = document.querySelector('[data-tab="ages"]');   /* 角標數字都要讀得到：aria-label 蓋住內文 */
   if (tab){ var say = T("tabAges") + (n > 0 ? " · " + T("inboxBtn") + " ×" + n : ""); if (tab.getAttribute("aria-label") !== say) tab.setAttribute("aria-label", say); }
 }
-function anyVeilOn(){ return !!document.querySelector(".veil.on"); }
+/* ---------- 浮層：原生 <dialog> + showModal()——焦點、Tab、讀屏器都留喺最頂嗰層，背後唔使自己加 inert。
+   唯一 owner：開 openVeil、關 closeVeil，冇其他地方掂 open。標題／儀式未完，其他浮層排隊等，唔會疊上去。 ---------- */
+var VEILS = [], VEIL_WAIT = [], VEIL_RANK = { cerVeil:1, titleVeil:2 }, VEIL_FOCUS = { infoVeil:"infoClose", setVeil:"setClose", offVeil:"offOk" };
+function anyVeilOn(){ return VEILS.length > 0; }
+function openVeil(id){
+  var v = $(id), rank = VEIL_RANK[id] || 0;
+  if (VEILS.indexOf(id) >= 0 || VEIL_WAIT.indexOf(id) >= 0) return;
+  if (VEILS.some(function(o){ return (VEIL_RANK[o] || 0) > rank; })){ VEIL_WAIT.push(id); return; }
+  v.removeAttribute("open");   /* 標題喺 HTML 已經 open（首畫面即見），要轉做 modal */
+  v.showModal(); VEILS.push(id); hostToast();
+  var card = v.querySelector(".sheet"); card.scrollTop = 0;
+  ($(VEIL_FOCUS[id]) || card).focus({ preventScroll:true });
+}
+function closeVeil(id){
+  var wait = VEIL_WAIT.filter(function(w){ return w !== id; }); VEIL_WAIT = [];
+  VEILS = VEILS.filter(function(o){ return o !== id; }); hostToast();
+  if ($(id).open) $(id).close();
+  wait.forEach(openVeil);
+}
+/* toast 要跟住最頂嗰層：modal 以外嘅嘢睇唔到亦讀唔到 */
+function hostToast(){
+  var host = VEILS.length ? $(VEILS[VEILS.length - 1]) : document.body;
+  ["toast","toastSay"].forEach(function(i){ if ($(i).parentNode !== host) host.appendChild($(i)); });
+}
+document.querySelectorAll(".veil").forEach(function(v){
+  if (v.getAttribute("closedby") === "none") v.addEventListener("cancel", function(e){ e.preventDefault(); });
+  /* Esc／系統返回掣由瀏覽器關：補返同撳外面一樣嘅收尾；一定要答嘅就開返 */
+  v.addEventListener("close", function(){ if (VEILS.indexOf(v.id) < 0 || v.open) return; if (OVERLAY_CLOSE[v.id]) OVERLAY_CLOSE[v.id](); else { closeVeil(v.id); openVeil(v.id); } });
+});
 /* 玩家撳「收傳承」先開：離開回合（解鎖）→ 儀式逐個 → 抉擇 → 返到聚落（回合開始，自動鎖） */
 function openInbox(){
-  if (cerActive || $("genVeil").classList.contains("on") || inboxCount() <= 0) return;
+  if (cerActive || $("genVeil").open || inboxCount() <= 0) return;
   closeTab();
   if (LOCK) LOCK.roundEnd();
   nextCeremony();
 }
 function backToPlay(){
   syncInbox();
-  if (!anyVeilOn() && LOCK) LOCK.roundStart();
+  if (anyVeilOn()) return;
+  var at = document.activeElement;
+  if (at === document.body || !at.getClientRects().length) document.querySelector('[data-tab="ages"]').focus({ preventScroll:true });   /* 收件匣掣已經收起：焦點返去佢嗰個分頁 */
+  if (LOCK) LOCK.roundStart();
 }
 /* ---------- 目標條／困境條／引導條（全部由真狀態計，同值唔重寫） ---------- */
 function setTxt(id, s){ var el = $(id); if (el && el._v !== s){ el._v = s; el.textContent = s; } }
@@ -1695,7 +1733,7 @@ function nextCeremony(){
   var c = CERQ.shift();
   if (!c){
     cerActive = false;
-    if (S.pendingPicks > 0){ if (!$("genVeil").classList.contains("on")) openPicks(); }
+    if (S.pendingPicks > 0){ if (!$("genVeil").open) openPicks(); }
     else backToPlay();
     return;
   }
@@ -1711,7 +1749,7 @@ function nextCeremony(){
     list.appendChild(d); return { el:d, it:it };
   });
   $("cerDone").style.display = "none"; $("cerSkip").style.display = "";
-  $("cerVeil").classList.add("on");
+  openVeil("cerVeil");
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   els.forEach(function(o, i){
     var tm = setTimeout(function(){
@@ -1719,7 +1757,7 @@ function nextCeremony(){
       countUp(o.el.querySelector(".cval"), o.it.from||0, o.it.value, o.it.suffix||"", reduced ? 30 : 650);
       beep(o.el.classList.contains("big") ? 880 : 560 + i*70, 0.12, "sine", 0.06);
       if (i === els.length-1){
-        $("cerDone").style.display = ""; $("cerSkip").style.display = "none";
+        showCerDone();
         flashGo(); spawnBurst(cv.width/2, cv.height-80, 30, ["#ffd98a","#f59e42","#4cc79a","#fff3d6"]);
       }
     }, reduced ? 10 : 480*(i+1));
@@ -1728,13 +1766,18 @@ function nextCeremony(){
   window._cerFinish = function(){
     cerTimers.forEach(clearTimeout); cerTimers = [];
     els.forEach(function(o){ o.el.classList.add("show"); o.el.querySelector(".cval").textContent = o.it.value + (o.it.suffix||""); });
-    $("cerDone").style.display = ""; $("cerSkip").style.display = "none";
+    showCerDone();
   };
+}
+function showCerDone(){
+  var held = document.activeElement === $("cerSkip");
+  $("cerDone").style.display = ""; $("cerSkip").style.display = "none";
+  if (held) $("cerDone").focus({ preventScroll:true });
 }
 $("cerSkip").addEventListener("click", function(){ if (window._cerFinish) window._cerFinish(); beep(500,0.05,"sine",0.03); });
 function closeCeremony(){
   cerTimers.forEach(clearTimeout); cerTimers = [];   /* 未播完就離開：餘下逐項唔再響、唔再閃 */
-  $("cerVeil").classList.remove("on"); cerActive = false;
+  closeVeil("cerVeil"); cerActive = false;
   var cb = cerDoneCb; cerDoneCb = null;
   if (cb) cb();
   setTimeout(nextCeremony, 250);
@@ -1783,9 +1826,9 @@ function openPicks(){
     return "<button type='button' class='btn btn-choice pick' data-leg='" + L.id + "'><div class='t'>🕯 " + T("leg_"+L.id) + "</div>" +
       "<div class='d'>" + T("leg_"+L.id+"_d") + " <span class='mono'>" + pct + "</span></div></button>";
   }).join("");
-  $("genVeil").classList.add("on");
+  openVeil("genVeil");
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!ritualSeen && !reduced && !$("cerVeil").classList.contains("on") && !$("offVeil").classList.contains("on")){
+  if (!ritualSeen && !reduced && !$("cerVeil").open && !$("offVeil").open){
     ritualSeen = true;
     $("pickRitual").hidden = false;
     $("pickBody").style.visibility = "hidden";
@@ -1836,7 +1879,7 @@ function fireOut(){
   if (!S.lost){ S.lost = true; save(); }
   closeTab();
   $("loseD").textContent = T("loseD").replace("{g}", S.gen).replace("{d}", S.starved || 0);
-  $("loseVeil").classList.add("on");
+  openVeil("loseVeil");
   if (LOCK) LOCK.roundEnd();   /* 回合完：解鎖 */
 }
 /* 換難度：存低而家條村，讀返嗰個難度條村（冇就新開），錢包照帶 */
@@ -1847,7 +1890,7 @@ function switchDiff(id){
   try{ localStorage.setItem(DIFF_KEY, diffId); }catch(e){}
   S = withWallet(load() || freshState());
   lastTick = Date.now();
-  $("loseVeil").classList.remove("on");
+  closeVeil("loseVeil");
   _dilCache = "";
   syncDiffUI(); render();
   if (S.lost) fireOut();
@@ -1855,13 +1898,13 @@ function switchDiff(id){
 function newWinterRun(){
   S = withWallet(freshState()); S.ftueDone = true; S.guideDone = true;
   save(); _dilCache = "";
-  $("loseVeil").classList.remove("on");
+  closeVeil("loseVeil");
   lastTick = Date.now(); render();
   if (LOCK) LOCK.roundStart();   /* 再燃 = 新回合：自動鎖 */
 }
 function eatRuleSay(){ return DIFF.starveS ? T("eatRuleHard").replace("{s}", DIFF.starveS) : T("eatRuleSoft"); }
 function syncDiffUI(){
-  document.querySelectorAll("#diffSeg button").forEach(function(b){ b.setAttribute("aria-checked", b.getAttribute("data-diff") === diffId ? "true" : "false"); });
+  document.querySelectorAll("#diffSeg input").forEach(function(r){ r.checked = r.value === diffId; });
   var n = $("diffNote");
   if (n){
     var base = DIFFS.calm;
@@ -1881,9 +1924,7 @@ function syncDiffUI(){
   $("eatNote").setAttribute("aria-label", T("eatNote") + " " + DIFF.eat.toFixed(2) + " · " + rule);
   document.querySelectorAll(".infobtn").forEach(function(b){ b.setAttribute("aria-label", T({ jobs:"jobsT", build:"bldT", ages:"ageT" }[b.getAttribute("data-info")]) + " ⓘ"); });
 }
-document.querySelectorAll("#diffSeg button").forEach(function(b){
-  b.addEventListener("click", function(){ switchDiff(b.getAttribute("data-diff")); beep(500, 0.05, "sine", 0.03); });
-});
+$("diffSeg").addEventListener("change", function(e){ switchDiff(e.target.value); beep(500, 0.05, "sine", 0.03); });
 $("loseRetry").addEventListener("click", function(){ newWinterRun(); });
 $("loseCalm").addEventListener("click", function(){ switchDiff("calm"); if (LOCK) LOCK.roundStart(); });
 
@@ -1956,7 +1997,7 @@ document.addEventListener("click", function(e){
     S.legacies.push(pk.getAttribute("data-leg"));
     S.pendingPicks = Math.max(0, S.pendingPicks - 1);
     if (S.pendingPicks <= 0) ritualSeen = false;
-    $("genVeil").classList.remove("on");
+    closeVeil("genVeil");
     beep(740, 0.2, "sine", 0.07);
     save(); render();
     if (S.pendingPicks > 0) setTimeout(openPicks, 350);
@@ -1997,7 +2038,7 @@ $("guideSkip").addEventListener("click", function(){ S.guideDone = true; save();
 $("ftueSkip").addEventListener("click", function(){ S.ftueDone = true; S.guideDone = true; save(); render(); beep(500, 0.05, "sine", 0.03); });
 $("pickRitual").addEventListener("click", revealPicks);
 function closeOff(){
-  $("offVeil").classList.remove("on");
+  closeVeil("offVeil");
   syncInbox();   /* 離線世代嘅抉擇入收件匣，唔即彈 */
 }
 $("offOk").addEventListener("click", closeOff);
@@ -2005,7 +2046,7 @@ $("offOk").addEventListener("click", closeOff);
 
 /* 標題畫面：接火入村 */
 $("titleEnter").addEventListener("click", function(){
-  $("titleVeil").classList.remove("on");
+  closeVeil("titleVeil");
   beep(660, 0.15, "sine", 0.06); setTimeout(function(){ beep(880, 0.2, "sine", 0.06); }, 120);
   flashGo(); spawnBurst(cv.width/2, cv.height-80, 26, ["#ffd98a","#f59e42","#fff3d6"]);
   if (LOCK && !S.lost) LOCK.roundStart();   /* 入村 = 回合開始：自動鎖（火熄就唔鎖，等玩家揀） */
@@ -2154,20 +2195,19 @@ var infoBack = null;
 function openInfo(key){
   var o = infoOf(key); infoBack = key;
   $("infoH").innerHTML = gl(o.ic, 30) + "<span>" + o.t + "</span>"; $("infoBody").innerHTML = o.h;
-  $("infoVeil").classList.add("on"); $("infoClose").focus({ preventScroll:true });
+  openVeil("infoVeil");
 }
 function closeInfo(){
-  $("infoVeil").classList.remove("on");
+  closeVeil("infoVeil");
   var key = infoBack; infoBack = null;
-  setTimeout(function(){ var el = key && document.querySelector('[data-info="' + key + '"]'); if (el) el.focus({ preventScroll:true }); }, 0);   /* 等 inert 解咗、列表重畫咗先還返焦點 */
+  setTimeout(function(){ var el = key && document.querySelector('[data-info="' + key + '"]'); if (el) el.focus({ preventScroll:true }); }, 0);   /* 原本粒掣可能已經重畫：用 key 搵返新嗰粒 */
 }
 document.addEventListener("click", function(e){ var b = e.target.closest("[data-info]"); if (b){ openInfo(b.getAttribute("data-info")); beep(500, 0.05, "sine", 0.03); } });
 $("infoClose").addEventListener("click", closeInfo);
-document.addEventListener("keydown", function(e){ if (e.key === "Escape" && $("infoVeil").classList.contains("on")) closeInfo(); });
 
 /* ---------- ⚙ 設定：語言、兌換碼；兌換結果只出 toast，唔准常駐一行 ---------- */
-$("gearBtn").addEventListener("click", function(){ $("setVeil").classList.add("on"); beep(500, 0.05, "sine", 0.03); });
-function closeSet(){ $("setVeil").classList.remove("on"); }
+$("gearBtn").addEventListener("click", function(){ openVeil("setVeil"); beep(500, 0.05, "sine", 0.03); });
+function closeSet(){ closeVeil("setVeil"); }
 $("setClose").addEventListener("click", closeSet);
 
 /* ---------- 浮層撳外面即關（conv-679）：一個 handler 管晒，行返各自關閉掣嗰個 function。
@@ -2220,6 +2260,7 @@ window.__fhScene = function(){
 
 /* ---------- 啟動：離線收益（時間戳實算，逐項印明） ---------- */
 (function init(){
+  openVeil("titleVeil");
   var loaded = load();
   if (!loaded) S = withWallet(freshState());
   if (loaded){
@@ -2254,7 +2295,7 @@ window.__fhScene = function(){
       $("offGains").innerHTML = ["wood","food","stone","jade"].map(function(r){
         return "<span class='costp'>" + resIc(r) + " <span class='mono'>+" + fmt(gains[r]) + "</span></span>";
       }).join("");
-      $("offVeil").classList.add("on");
+      openVeil("offVeil");
     }
   }
   document.documentElement.lang = HTML_LANG[lang];
@@ -2340,25 +2381,6 @@ setTimeout(mount,600);setTimeout(mount,1800);
 </script>
 <!-- /DAWN TESTER UNLOCK -->
 
-<script>
-/* 浮層 = modal（WAI-ARIA dialog pattern）：任一 .veil.on 時，veil 以外之 body 子元素全部 inert——
-   背後之遊戲畫面不可聚焦、不可點、AT 不讀（design-lint T11：標題畫面蓋住遊戲屬設計，非重疊）。
-   唯一 owner：MutationObserver 睇 veil 之 class，毋須每處開關各自設定；後注入之共用 chrome 亦跟。 */
-(function(){
-  function syncInert(){
-    var open = !!document.querySelector(".veil.on");
-    for (var i = 0; i < document.body.children.length; i++){
-      var el = document.body.children[i];
-      if (el.classList.contains("veil") || /^(SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName)) continue;
-      if (open) el.setAttribute("inert", ""); else el.removeAttribute("inert");
-    }
-  }
-  var mo = new MutationObserver(syncInert);
-  document.querySelectorAll(".veil").forEach(function(v){ mo.observe(v, { attributes: true, attributeFilter: ["class"] }); });
-  mo.observe(document.body, { childList: true });
-  syncInert();
-})();
-</script>
 <!-- Dawn Analytics: the shared fleet module, inlined byte for byte (github.com/hectorchanht/dawn-analytics, v1.5.0). Anonymous, no cookies, Do-Not-Track stops it. -->
 <script>
 /* Dawn Game Analytics — shared fleet module (SINGLE SOURCE, do not fork per game).

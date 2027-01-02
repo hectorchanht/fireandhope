@@ -99,10 +99,10 @@ async function details(lang, want) {
   for (const [tab, key, re] of want) {
     await page.evaluate((t) => (t === "home" ? window.FIREANDHOPE.closeTab() : window.FIREANDHOPE.openTab(t)), tab);
     await page.locator(`[data-info="${key}"]`).first().click();
-    const o = await page.evaluate(() => { const v = document.getElementById("infoVeil"), s = v.querySelector(".sheet"); return { on: v.classList.contains("on"), t: s.textContent, wide: s.scrollWidth <= s.clientWidth + 1, foc: document.activeElement.id }; });
+    const o = await page.evaluate(() => { const v = document.getElementById("infoVeil"), s = v.querySelector(".sheet"); return { on: v.open, t: s.textContent, wide: s.scrollWidth <= s.clientWidth + 1, foc: document.activeElement.id }; });
     if (SHOTS && lang === "zh") await page.screenshot({ path: join(SHOTS, `detail-${key.replace(":", "-")}.png`) });
     await page.click("#infoClose"); await page.waitForFunction((k) => document.activeElement.getAttribute("data-info") === k, key, { timeout: 3000 }).catch(() => {});
-    const back = await page.evaluate(() => ({ on: document.getElementById("infoVeil").classList.contains("on"), f: document.activeElement.getAttribute("data-info") }));
+    const back = await page.evaluate(() => ({ on: document.getElementById("infoVeil").open, f: document.activeElement.getAttribute("data-info") }));
     check(`${lang} detail ${key}: opens with the words, closes, focus returns`, o.on && re.test(o.t) && !/undefined|NaN|\{s\}/.test(o.t) && o.wide && o.foc === "infoClose" && !back.on && back.f === key, JSON.stringify({ o, back }));
   }
   check(`${lang} details: no page errors`, !errors.length, errors.join(" | "));

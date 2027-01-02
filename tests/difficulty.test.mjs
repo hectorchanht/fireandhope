@@ -22,10 +22,10 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
 // --- selector on the title screen, top tier named 地獄, numbers change
 {
   const { ctx, page, errors } = await open({ "yu-jiang-xin-huo-lang": "zh" });
-  const seg = await page.evaluate(() => [...document.querySelectorAll("#diffSeg button")].map((b) => ({
-    id: b.dataset.diff, text: b.textContent.trim(), checked: b.getAttribute("aria-checked"), h: b.getBoundingClientRect().height,
+  const seg = await page.evaluate(() => [...document.querySelectorAll("#diffSeg label")].map((b) => ({
+    id: b.dataset.diff, text: b.textContent.trim(), checked: b.querySelector("input").checked, h: b.getBoundingClientRect().height,
     inTitle: document.getElementById("titleVeil").contains(b) })));
-  check("(iv) title screen offers 3 tiers, default 安居 checked", seg.length === 3 && seg.every((b) => b.inTitle && b.h >= 44) && seg[0].checked === "true", JSON.stringify(seg));
+  check("(iv) title screen offers 3 tiers, default 安居 checked", seg.length === 3 && seg.every((b) => b.inTitle && b.h >= 44) && seg[0].checked && !seg[1].checked && !seg[2].checked, JSON.stringify(seg));
   check("(iv) top tier named in the game's voice: 長冬 · 地獄", /長冬/.test(seg[2].text) && /地獄/.test(seg[2].text), seg[2] && seg[2].text);
   const calm = await diff(page);
   check("(iv) 安居 numbers: gen 100s, eat 0.12, farm 100%, no starvation", calm.genS === 100 && calm.eat === 0.12 && calm.food === 1 && calm.starveS === 0, JSON.stringify(calm));
@@ -34,14 +34,14 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
   const setup = () => window.FIREANDHOPE.state().jobs = { idle: 1, wood: 0, food: 2, stone: 0, jade: 0 };
   await page.evaluate(setup);
   const calmFood = await page.evaluate(() => window.FIREANDHOPE.rates().food);
-  await page.click('#diffSeg button[data-diff="winter"]');
+  await page.click('#diffSeg label[data-diff="winter"]');
   const w = await diff(page);
   check("(iv) 長冬 changes the named numbers: gen 60s, eat 0.20, farm 80%, starve every 12s", w.id === "winter" && w.genS === 60 && w.eat === 0.2 && w.food === 0.8 && w.starveS === 12, JSON.stringify(w));
   await page.evaluate(setup);
   const winterFood = await page.evaluate(() => window.FIREANDHOPE.rates().food);
   check("(iv) 長冬 food rate for the same village is lower (numbers actually used)", winterFood < calmFood - 0.3, `calm ${calmFood.toFixed(3)} winter ${winterFood.toFixed(3)}`);
   const ui = await page.evaluate(() => ({ note: document.getElementById("diffNote").textContent, eat: document.getElementById("eatNum").textContent,
-    checked: document.querySelector('#diffSeg button[aria-checked="true"]').dataset.diff, saved: localStorage.getItem("yu-jiang-xin-huo-diff") }));
+    checked: document.querySelector("#diffSeg input:checked").value, saved: localStorage.getItem("yu-jiang-xin-huo-diff") }));
   check("(iv) the title prints the tier's numbers + the loss rule; choice remembered", /60s/.test(ui.note) && /火熄/.test(ui.note) && ui.eat === "−0.20/s" && ui.checked === "winter" && ui.saved === "winter", JSON.stringify(ui));
   // design-lint T7 (conv-427): the rule prose sits in a closed <details>, only the stat line + a short warning summary stand on the surface
   const t7 = await page.evaluate(() => { const d = document.getElementById("diffRule"), sum = document.getElementById("diffRuleSum");
@@ -85,7 +85,7 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
   check("(iv) 長冬: 12s without food starves one villager (idle first)", after1.j.idle === 0 && after1.j.wood === 1 && after1.starved === 1, JSON.stringify(after1));
   await page.evaluate(() => { window.FIREANDHOPE.state().starveT = 11.95; });
   await page.waitForTimeout(700);
-  const lost = await page.evaluate(() => ({ lost: window.FIREANDHOPE.state().lost, veil: document.getElementById("loseVeil").classList.contains("on"),
+  const lost = await page.evaluate(() => ({ lost: window.FIREANDHOPE.state().lost, veil: document.getElementById("loseVeil").open,
     txt: document.getElementById("loseD").textContent, locked: window.FIREANDHOPE.lock() ? window.FIREANDHOPE.lock().locked() : null,
     slot: JSON.parse(localStorage.getItem("fireandhope.save")).data.winter.lost }));
   check("(iv) 長冬: last villager starves -> 火熄 = real loss (veil, saved, lock released)", lost.lost && lost.veil && lost.slot === true && lost.locked === false && /2 人餓死/.test(lost.txt), JSON.stringify(lost));
@@ -95,16 +95,16 @@ const diff = (page) => page.evaluate(() => window.FIREANDHOPE.difficulty());
   // reload: the loss stands
   await page.reload({ waitUntil: "load" });
   await page.waitForFunction(() => window.FIREANDHOPE && window.FIREANDHOPE.difficulty);
-  const re = await page.evaluate(() => ({ id: window.FIREANDHOPE.difficulty().id, veil: document.getElementById("loseVeil").classList.contains("on") }));
+  await page.click("#titleEnter", { force: true });   // the loss screen waits under the title and comes up here
+  const re = await page.evaluate(() => ({ id: window.FIREANDHOPE.difficulty().id, veil: document.getElementById("loseVeil").open }));
   check("(iv) reload keeps the loss (no save-scumming by refresh)", re.id === "winter" && re.veil, JSON.stringify(re));
-  await page.click("#titleEnter", { force: true });
   const lockAfterEnter = await page.evaluate(() => window.FIREANDHOPE.lock() && window.FIREANDHOPE.lock().locked());
   check("entering on a lost village does not lock the loss screen", lockAfterEnter === false);
 
   // rekindle: fresh winter run, round start locks
   await page.click("#loseRetry");
   await page.waitForTimeout(200);
-  const r = await page.evaluate(() => { const S = window.FIREANDHOPE.state(); return { lost: S.lost, gen: S.gen, pop: S.jobs.idle, k: S.kindling, veil: document.getElementById("loseVeil").classList.contains("on"), locked: window.FIREANDHOPE.lock().locked() }; });
+  const r = await page.evaluate(() => { const S = window.FIREANDHOPE.state(); return { lost: S.lost, gen: S.gen, pop: S.jobs.idle, k: S.kindling, veil: document.getElementById("loseVeil").open, locked: window.FIREANDHOPE.lock().locked() }; });
   check("再燃長冬: a fresh winter village, wallet kept, round start locks", !r.lost && r.gen === 1 && r.pop === 3 && r.k === 77 && !r.veil && r.locked, JSON.stringify(r));
 
   // back to 安居: the old village is exactly where it was
